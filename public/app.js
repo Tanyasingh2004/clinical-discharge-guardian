@@ -62,6 +62,19 @@ const elements = {
   statMeds: document.getElementById('stat-meds'),
   alertTabCount: document.getElementById('alert-tab-count'),
 
+  // Stage 1 Resolved Abbreviations Panel
+  abbrPanel: document.getElementById('resolved-abbreviations-panel'),
+  abbrCountBadge: document.getElementById('abbr-count-badge'),
+  abbrHighlightedText: document.getElementById('abbr-highlighted-text'),
+  abbrActiveTooltip: document.getElementById('abbr-active-tooltip'),
+  tooltipAbbrName: document.getElementById('tooltip-abbr-name'),
+  tooltipAbbrConf: document.getElementById('tooltip-abbr-conf'),
+  tooltipAbbrType: document.getElementById('tooltip-abbr-type'),
+  tooltipAbbrExpansion: document.getElementById('tooltip-abbr-expansion'),
+  tooltipAbbrPlain: document.getElementById('tooltip-abbr-plain'),
+  tooltipAbbrContext: document.getElementById('tooltip-abbr-context'),
+  abbrTableBody: document.getElementById('abbr-table-body'),
+
   // Results Tabs
   resTabButtons: document.querySelectorAll('.res-tab-btn'),
   resPanels: document.querySelectorAll('.res-panel'),
@@ -480,6 +493,11 @@ async function loadSampleCases() {
     elements.btnAnalyze.addEventListener('click', runAnalysis);
     elements.btnClearText.addEventListener('click', () => {
       elements.clinicalTextarea.value = '';
+      renderResolvedAbbreviations('', []);
+    });
+
+    elements.clinicalTextarea.addEventListener('input', () => {
+      renderResolvedAbbreviations(elements.clinicalTextarea.value, null);
     });
 
   } catch (err) {
@@ -493,6 +511,7 @@ function loadInitialCase(caseId) {
 
   elements.sampleSelector.value = c.id;
   elements.clinicalTextarea.value = c.doctor_raw_text;
+  renderResolvedAbbreviations(c.doctor_raw_text, null);
   elements.patientName.value = (c.patient && c.patient.name) ? c.patient.name : `SYN-${caseId}`;
   elements.patientAge.value = (c.patient && c.patient.age) || 65;
   elements.patientConditions.value = (c.patient && c.patient.known_conditions) ? c.patient.known_conditions.join(', ') : '';
@@ -581,6 +600,10 @@ function renderResults(data) {
 
   // 4. Render 5th-Grade Plain Language Plan
   renderPlainPlan(data.plain_language_guide);
+
+  // 5. Render Stage 1 Resolved Abbreviations Panel
+  const abbrs = data.resolved_abbreviations || clientSideDisambiguate(elements.clinicalTextarea.value);
+  renderResolvedAbbreviations(elements.clinicalTextarea.value, abbrs);
 }
 
 function renderAlertsList(alerts) {
@@ -774,4 +797,249 @@ function appendChatMessage(text, sender, isCritical = false) {
   msgDiv.innerHTML = `<p>${text}</p>`;
   elements.chatMessages.appendChild(msgDiv);
   elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+}
+
+
+/* ==========================================================================
+   Stage 1: Resolved Clinical Abbreviations Panel (MeDAL Disambiguation)
+   ========================================================================== */
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+const CLIENT_AMBIGUOUS_ABBREVIATIONS = {
+  "MS": [
+    { expanded_term: "Mitral Stenosis", plain_meaning: "Narrowing of the heart's mitral valve opening", keywords: ["mitral", "valve", "stenosis", "murmur", "rheumatic", "echo", "cardiac", "heart", "stemi", "pci", "des"] },
+    { expanded_term: "Multiple Sclerosis", plain_meaning: "Chronic autoimmune nerve disease of brain & spinal cord", keywords: ["neurology", "mri", "myelin", "optic", "neuritis", "relapse", "brain", "spinal", "numbness", "spasticity"] },
+    { expanded_term: "Morphine Sulfate", plain_meaning: "Strong opioid prescription pain reliever", keywords: ["dose", "mg", "pain", "analgesic", "opioid", "iv", "po", "prn", "q4h", "push", "infusion"] }
+  ],
+  "PE": [
+    { expanded_term: "Pulmonary Embolism", plain_meaning: "Sudden dangerous blood clot inside the lungs", keywords: ["clot", "chest pain", "dyspnea", "sob", "d-dimer", "cta", "heparin", "anticoagulation", "thrombus"] },
+    { expanded_term: "Physical Examination", plain_meaning: "Routine head-to-toe doctor's physical checkup", keywords: ["vitals", "exam", "lungs", "heart", "abdomen", "clear", "heent", "extremities", "normal", "alert"] },
+    { expanded_term: "Pleural Effusion", plain_meaning: "Excess abnormal fluid buildup around the lung lining", keywords: ["fluid", "thoracentesis", "lung base", "dullness", "x-ray", "drainage"] }
+  ],
+  "OD": [
+    { expanded_term: "Once Daily (Omni Die)", plain_meaning: "Take medicine once every day at the same time", keywords: ["po", "mg", "tablet", "oral", "daily", "pill", "morning", "dose", "aspirin", "atorvastatin", "lisinopril", "warfarin"] },
+    { expanded_term: "Right Eye (Oculus Dexter)", plain_meaning: "Right eye only", keywords: ["eye", "drops", "vision", "ophthalmology", "pupil", "cornea", "retina", "gtt", "glaucoma"] },
+    { expanded_term: "Overdose", plain_meaning: "Accidental or toxic ingestion of excess drug", keywords: ["toxicity", "ingestion", "poison", "naloxone", "tox", "suicide"] }
+  ],
+  "OS": [
+    { expanded_term: "Left Eye (Oculus Sinister)", plain_meaning: "Left eye only", keywords: ["eye", "drops", "vision", "ophthalmology", "pupil", "cornea", "retina", "gtt"] },
+    { expanded_term: "Overall Survival", plain_meaning: "Total duration of survival following medical treatment", keywords: ["cancer", "oncology", "chemo", "tumor", "survival", "trial"] }
+  ],
+  "ASA": [
+    { expanded_term: "Aspirin (Acetylsalicylic Acid)", plain_meaning: "Aspirin antiplatelet pill used to prevent blood clots", keywords: ["81", "325", "mg", "po", "qd", "clopidogrel", "stemi", "stent", "blood thinner", "antiplatelet", "cardiac"] },
+    { expanded_term: "ASA Physical Status Classification", plain_meaning: "Anesthesia surgical fitness risk score", keywords: ["anesthesia", "surgery", "pre-op", "operative", "score", "class", "fitness"] }
+  ],
+  "DM": [
+    { expanded_term: "Diabetes Mellitus", plain_meaning: "Blood sugar disorder requiring diet and insulin or pills", keywords: ["type 2", "type 1", "glucose", "a1c", "insulin", "metformin", "hyperglycemia", "sugar"] },
+    { expanded_term: "Dermatomyositis", plain_meaning: "Inflammatory muscle and skin disorder", keywords: ["rash", "heliotrope", "gottron", "weakness", "muscle", "biopsy", "myositis"] }
+  ],
+  "SOB": [
+    { expanded_term: "Shortness of Breath", plain_meaning: "Difficulty breathing or feeling like you cannot catch air", keywords: ["dyspnea", "breathing", "respiratory", "asthma", "oxygen", "lungs", "bipap", "wheeze"] },
+    { expanded_term: "Side of Bed", plain_meaning: "Physical therapy position sitting at edge of hospital bed", keywords: ["dangling", "sitting", "transfer", "ambulation", "physical therapy", "pt"] }
+  ]
+};
+
+const CLIENT_STANDARD_CLINICAL_LEXICON = {
+  "PO": { expanded_term: "Per Os (By Mouth)", plain_meaning: "Swallow by mouth with water" },
+  "QD": { expanded_term: "Quaque Die (Once Daily)", plain_meaning: "Take 1 time each day at the same time" },
+  "BID": { expanded_term: "Bis In Die (Twice Daily)", plain_meaning: "Take 2 times a day (morning and evening)" },
+  "TID": { expanded_term: "Ter In Die (Three Times Daily)", plain_meaning: "Take 3 times a day" },
+  "QID": { expanded_term: "Quater In Die (Four Times Daily)", plain_meaning: "Take 4 times a day" },
+  "QHS": { expanded_term: "Quaque Hora Somni (At Bedtime)", plain_meaning: "Take every night right before going to sleep" },
+  "PRN": { expanded_term: "Pro Re Nata (As Needed)", plain_meaning: "Take only when you have symptoms" },
+  "IV": { expanded_term: "Intravenous", plain_meaning: "Given directly through a vein" },
+  "IM": { expanded_term: "Intramuscular", plain_meaning: "Injection given into the muscle" },
+  "STEMI": { expanded_term: "ST-Elevation Myocardial Infarction", plain_meaning: "Severe emergency heart attack from completely blocked artery" },
+  "NSTEMI": { expanded_term: "Non-ST-Elevation Myocardial Infarction", plain_meaning: "Acute heart attack caused by partially blocked artery" },
+  "PCI": { expanded_term: "Percutaneous Coronary Intervention", plain_meaning: "Artery-opening angioplasty and stent procedure" },
+  "DES": { expanded_term: "Drug-Eluting Stent", plain_meaning: "Small medicated mesh tube permanently placed inside heart artery" },
+  "LAD": { expanded_term: "Left Anterior Descending Artery", plain_meaning: "Major front blood vessel supplying heart muscle" },
+  "CABG": { expanded_term: "Coronary Artery Bypass Graft", plain_meaning: "Open-heart bypass surgery" },
+  "LVEF": { expanded_term: "Left Ventricular Ejection Fraction", plain_meaning: "Percentage of blood your heart pumps out with each beat" },
+  "CHF": { expanded_term: "Congestive Heart Failure", plain_meaning: "Weakened heart pumping condition" },
+  "HTN": { expanded_term: "Hypertension", plain_meaning: "High blood pressure" },
+  "DAPT": { expanded_term: "Dual Antiplatelet Therapy", plain_meaning: "Two blood-thinner pills taken together to prevent stent clots" },
+  "AFIB": { expanded_term: "Atrial Fibrillation", plain_meaning: "Irregular and rapid heart rhythm in top heart chambers" },
+  "CKD": { expanded_term: "Chronic Kidney Disease", plain_meaning: "Long-term reduced kidney filter function" },
+  "eGFR": { expanded_term: "Estimated Glomerular Filtration Rate", plain_meaning: "Blood test measuring how well kidneys filter waste" },
+  "Cr": { expanded_term: "Serum Creatinine", plain_meaning: "Kidney waste product measured in blood" },
+  "INR": { expanded_term: "International Normalized Ratio", plain_meaning: "Blood clotting test for blood thinners" },
+  "BMP": { expanded_term: "Basic Metabolic Panel", plain_meaning: "Routine blood test for kidney health & salts" },
+  "UTI": { expanded_term: "Urinary Tract Infection", plain_meaning: "Bacterial infection in the bladder or kidneys" },
+  "BiPAP": { expanded_term: "Bilevel Positive Airway Pressure", plain_meaning: "Nighttime breathing mask machine" },
+  "NSAID": { expanded_term: "Non-Steroidal Anti-Inflammatory Drug", plain_meaning: "Pain pills like Advil or Aleve that can hurt kidneys" },
+  "GERD": { expanded_term: "Gastroesophageal Reflux Disease", plain_meaning: "Acid reflux or frequent heartburn" },
+  "AERD": { expanded_term: "Aspirin-Exacerbated Respiratory Disease", plain_meaning: "Severe asthma triggered by aspirin (Samter's Triad)" }
+};
+
+const CLIENT_ABBR_REGEX = /\b(STEMI|NSTEMI|PCI|DES|LAD|CABG|LVEF|CHF|HTN|DAPT|AFIB|CKD|eGFR|UTI|BiPAP|NSAID|GERD|AERD|BMP|INR|Cr|MS|PE|OD|OS|ASA|DM|SOB|PO|QD|BID|TID|QID|QHS|PRN|IV|IM)\b/gi;
+
+function clientSideDisambiguate(text) {
+  if (!text) return [];
+  const results = [];
+  const seenSpans = new Set();
+  let match;
+
+  while ((match = CLIENT_ABBR_REGEX.exec(text)) !== null) {
+    const abbr = match[0];
+    const upper = abbr.toUpperCase();
+    const start = match.index;
+    const end = start + abbr.length;
+    const spanKey = `${start}-${end}`;
+
+    if (seenSpans.has(spanKey)) continue;
+    seenSpans.add(spanKey);
+
+    const leftBound = Math.max(0, start - 100);
+    const rightBound = Math.min(text.length, end + 100);
+    const before = text.slice(leftBound, start);
+    const after = text.slice(end, rightBound);
+    const lastBreak = Math.max(before.lastIndexOf('.'), before.lastIndexOf('\n'));
+    const nextBreak = Math.min(...[after.indexOf('.'), after.indexOf('\n')].filter(i => i !== -1), after.length);
+    const sentenceStart = lastBreak !== -1 ? leftBound + lastBreak + 1 : leftBound;
+    const sentenceEnd = end + nextBreak;
+    const contextSentence = text.slice(sentenceStart, sentenceEnd).trim() || abbr;
+    const contextLower = (contextSentence + " " + text.slice(0, 300)).toLowerCase();
+
+    let expanded = upper;
+    let plain = "Medical abbreviation";
+    let conf = 0.95;
+    let ambiguous = false;
+
+    if (CLIENT_AMBIGUOUS_ABBREVIATIONS[upper]) {
+      ambiguous = true;
+      const candidates = CLIENT_AMBIGUOUS_ABBREVIATIONS[upper];
+      let bestMatch = candidates[0];
+      let bestScore = -1;
+
+      candidates.forEach(cand => {
+        let score = 0;
+        cand.keywords.forEach(kw => {
+          if (contextLower.includes(kw)) score++;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = cand;
+        }
+      });
+
+      expanded = bestMatch.expanded_term;
+      plain = bestMatch.plain_meaning;
+      conf = bestScore > 0 ? 0.94 : 0.78;
+    } else if (CLIENT_STANDARD_CLINICAL_LEXICON[upper]) {
+      const info = CLIENT_STANDARD_CLINICAL_LEXICON[upper];
+      expanded = info.expanded_term;
+      plain = info.plain_meaning;
+      conf = 0.98;
+    }
+
+    results.push({
+      abbr,
+      start,
+      end,
+      context_sentence: contextSentence,
+      expanded_term: expanded,
+      plain_meaning: plain,
+      disambiguation_confidence: conf,
+      is_ambiguous: ambiguous
+    });
+  }
+
+  results.sort((a, b) => a.start - b.start);
+  return results;
+}
+
+function renderResolvedAbbreviations(rawText, abbrList) {
+  if (!elements.abbrPanel) return;
+
+  if (!abbrList || abbrList.length === 0) {
+    abbrList = clientSideDisambiguate(rawText);
+  }
+
+  elements.abbrCountBadge.textContent = `${abbrList.length} Resolved`;
+
+  if (abbrList.length === 0) {
+    elements.abbrHighlightedText.innerHTML = '<span style="color: var(--text-faint); font-style: italic;">No medical abbreviations detected in the current text.</span>';
+    elements.abbrTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-faint); padding: 1.5rem;">No abbreviations detected.</td></tr>';
+    elements.abbrActiveTooltip.hidden = true;
+    return;
+  }
+
+  const sorted = [...abbrList].sort((a, b) => a.start - b.start);
+  let html = '';
+  let lastIdx = 0;
+
+  sorted.forEach((item, idx) => {
+    if (item.start < lastIdx) return;
+    html += escapeHtml(rawText.slice(lastIdx, item.start));
+    const isAmbiguous = item.is_ambiguous;
+    const confPct = Math.round((item.disambiguation_confidence || 0.95) * 100);
+    html += `<mark class="abbr-mark ${isAmbiguous ? 'ambiguous' : ''}" data-idx="${idx}" tabindex="0" role="button" aria-label="${escapeHtml(item.abbr)}: ${escapeHtml(item.expanded_term)}">${escapeHtml(item.abbr)}<span class="abbr-sub-badge">${confPct}%</span></mark>`;
+    lastIdx = item.end;
+  });
+  html += escapeHtml(rawText.slice(lastIdx));
+
+  elements.abbrHighlightedText.innerHTML = html;
+
+  function showTooltip(item) {
+    elements.tooltipAbbrName.textContent = item.abbr;
+    elements.tooltipAbbrConf.textContent = `${Math.round((item.disambiguation_confidence || 0.95) * 100)}% Confidence`;
+    elements.tooltipAbbrType.textContent = item.is_ambiguous ? 'Polysemous (Context-Resolved)' : 'Standard';
+    elements.tooltipAbbrType.className = `tooltip-type ${item.is_ambiguous ? 'type-ambiguous' : 'type-standard'}`;
+    elements.tooltipAbbrExpansion.textContent = item.expanded_term;
+    elements.tooltipAbbrPlain.textContent = item.plain_meaning;
+    elements.tooltipAbbrContext.textContent = `"...${item.context_sentence}..."`;
+    elements.abbrActiveTooltip.hidden = false;
+  }
+
+  const marks = elements.abbrHighlightedText.querySelectorAll('.abbr-mark');
+  marks.forEach(mark => {
+    const idx = parseInt(mark.getAttribute('data-idx'));
+    const item = sorted[idx];
+    if (!item) return;
+
+    mark.addEventListener('mouseenter', () => showTooltip(item));
+    mark.addEventListener('focus', () => showTooltip(item));
+    mark.addEventListener('click', (e) => {
+      e.preventDefault();
+      showTooltip(item);
+    });
+  });
+
+  if (sorted.length > 0) {
+    showTooltip(sorted[0]);
+  }
+
+  // Render Table
+  elements.abbrTableBody.innerHTML = '';
+  sorted.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    const confPct = Math.round((item.disambiguation_confidence || 0.95) * 100);
+    tr.innerHTML = `
+      <td><span class="abbr-pill ${item.is_ambiguous ? 'ambiguous' : ''}">${escapeHtml(item.abbr)}</span></td>
+      <td class="context-cell" title="${escapeHtml(item.context_sentence)}">"...${escapeHtml(item.context_sentence)}..."</td>
+      <td><strong style="color: #ffffff;">${escapeHtml(item.expanded_term)}</strong></td>
+      <td class="plain-cell">${escapeHtml(item.plain_meaning)}</td>
+      <td><span class="conf-pill ${confPct >= 90 ? 'conf-high' : 'conf-med'}">${confPct}%</span></td>
+      <td><span class="type-pill ${item.is_ambiguous ? 'type-ambiguous' : 'type-standard'}">${item.is_ambiguous ? 'Polysemous' : 'Standard'}</span></td>
+    `;
+    tr.addEventListener('click', () => {
+      showTooltip(item);
+      marks.forEach(m => {
+        if (m.getAttribute('data-idx') === String(sorted.indexOf(item))) {
+          m.focus();
+        }
+      });
+    });
+    elements.abbrTableBody.appendChild(tr);
+  });
 }

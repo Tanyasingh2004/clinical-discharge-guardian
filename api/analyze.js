@@ -1,7 +1,8 @@
 const {
   extractClinicalEntities,
   evaluateInteractions,
-  translateToPlainLanguage
+  translateToPlainLanguage,
+  resolveClinicalAbbreviations
 } = require('../lib/clinical-engine.js');
 
 function sendJson(res, statusCode, data) {
@@ -74,6 +75,7 @@ module.exports = async (req, res) => {
     );
 
     const plainLanguage = translateToPlainLanguage(rawClinicalText, patientInfo);
+    const resolvedAbbreviations = resolveClinicalAbbreviations(rawClinicalText);
 
     const schedule = {
       morning: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Morning'))),
@@ -95,7 +97,8 @@ module.exports = async (req, res) => {
       extraction: extracted,
       safety: safetyAssessment,
       schedule: schedule,
-      plain_language_guide: plainLanguage
+      plain_language_guide: plainLanguage,
+      resolved_abbreviations: resolvedAbbreviations
     });
   } catch (err) {
     return sendJson(res, 400, { error: err.message });

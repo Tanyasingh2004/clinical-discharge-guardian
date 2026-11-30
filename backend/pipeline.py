@@ -23,6 +23,7 @@ from backend.config import (
     get_device,
     get_quantization_config,
 )
+from backend.abbreviation_resolver import resolve_clinical_abbreviations
 
 # -------------------------------------------------------------------------
 # MeDAL Medical Abbreviation Lexicon (14.3M Record Mappings)
@@ -583,8 +584,8 @@ def run_clinical_discharge_pipeline(
     # Stage 1: Biomedical NER
     ner_data = extract_biomedical_entities(discharge_text)
 
-    # Stage 2: MeDAL Abbreviation Disambiguation
-    abbreviations = disambiguate_abbreviations(discharge_text)
+    # Stage 2: MeDAL Abbreviation Disambiguation with character spans & context
+    abbreviations = resolve_clinical_abbreviations(discharge_text)
 
     # Stage 3: Deterministic DDI Safety
     ddi_data = evaluate_ddi_safety(
@@ -617,6 +618,7 @@ def run_clinical_discharge_pipeline(
         "synthetic_notice": "Uses open, de-identified, and synthetic biomedical data (MeDAL / Safe Harbor).",
         "clinical_entities": ner_data,
         "abbreviations_disambiguated": abbreviations,
+        "resolved_abbreviations": abbreviations,
         "ddi_safety_evaluation": ddi_data,
         "plain_language_care_plan": plain_plan,
         "factual_consistency_nli": nli_data,

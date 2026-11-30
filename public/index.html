@@ -352,6 +352,79 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
               </div>
             </div>
 
+            <!-- ==========================================================
+                 STAGE 1: RESOLVED ABBREVIATIONS PANEL (MeDAL DISAMBIGUATION)
+                 ========================================================== -->
+            <div id="resolved-abbreviations-panel" class="resolved-abbr-panel" aria-live="polite">
+              <div class="abbr-panel-header">
+                <div class="abbr-header-left">
+                  <span class="abbr-badge-icon" aria-hidden="true">🏷️</span>
+                  <div>
+                    <h3 class="abbr-panel-title">Stage 1: Resolved Clinical Abbreviations</h3>
+                    <p class="abbr-panel-sub">Context-aware disambiguation powered by MeDAL &amp; PyTorch SLM</p>
+                  </div>
+                </div>
+                <div class="abbr-header-right">
+                  <span id="abbr-count-badge" class="abbr-counter">0 Resolved</span>
+                </div>
+              </div>
+
+              <!-- Interactive Highlighted Note Viewer with Tooltip Popover -->
+              <div class="abbr-interactive-viewer-card">
+                <div class="viewer-header">
+                  <span class="viewer-title">Annotated Discharge Note with Context Badges:</span>
+                  <span class="viewer-hint">Click or hover any badge to inspect clinical expansion</span>
+                </div>
+                <div id="abbr-highlighted-text" class="abbr-annotated-text" tabindex="0" role="region" aria-label="Annotated clinical note with abbreviation badges">
+                  <!-- Injected dynamically by app.js -->
+                  <span style="color: var(--text-faint); font-style: italic;">Run clinical analysis or select a synthetic case to view highlighted abbreviation badges...</span>
+                </div>
+
+                <!-- Active Tooltip Card Display -->
+                <div id="abbr-active-tooltip" class="abbr-tooltip-card" hidden>
+                  <div class="abbr-tooltip-top">
+                    <span id="tooltip-abbr-name" class="tooltip-abbr">STEMI</span>
+                    <span id="tooltip-abbr-conf" class="tooltip-conf">98% Confidence</span>
+                    <span id="tooltip-abbr-type" class="tooltip-type">Standard</span>
+                  </div>
+                  <div id="tooltip-abbr-expansion" class="tooltip-expansion">ST-Elevation Myocardial Infarction</div>
+                  <div id="tooltip-abbr-plain" class="tooltip-plain">Severe emergency heart attack from completely blocked artery</div>
+                  <div class="tooltip-footer">
+                    <span>MeDAL Context:</span> <em id="tooltip-abbr-context">"...Acute STEMI s/p emergency PCI..."</em>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Structured Abbreviations Table -->
+              <div class="abbr-table-card">
+                <div class="viewer-header">
+                  <span class="viewer-title">Resolved Abbreviations &amp; Plain-English Meanings Table:</span>
+                </div>
+                <div class="abbr-table-wrapper">
+                  <table class="abbr-table">
+                    <thead>
+                      <tr>
+                        <th>Abbrev</th>
+                        <th>Context Sentence</th>
+                        <th>Context-Resolved Expansion</th>
+                        <th>Plain-English Meaning</th>
+                        <th>Confidence</th>
+                        <th>Type</th>
+                      </tr>
+                    </thead>
+                    <tbody id="abbr-table-body">
+                      <!-- Populated dynamically by app.js -->
+                      <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-faint); padding: 1.5rem;">
+                          No abbreviations resolved yet. Select a case study or click "Run Clinical Safety Guardian".
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
             <!-- Patient Context Collapsible -->
             <details class="patient-details-collapsible" open>
               <summary class="details-summary">

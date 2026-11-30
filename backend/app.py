@@ -29,6 +29,7 @@ from backend.config import (
     get_quantization_mode,
 )
 from backend.pipeline import run_clinical_discharge_pipeline
+from backend.abbreviation_resolver import resolve_clinical_abbreviations
 
 
 # -------------------------------------------------------------------------
@@ -123,6 +124,15 @@ class AnalyzeRequest(BaseModel):
     )
 
 
+class DisambiguateRequest(BaseModel):
+    text: str = Field(
+        ...,
+        min_length=1,
+        description="Clinical text containing medical abbreviations to disambiguate",
+        examples=["Patient with acute STEMI s/p DES. Order MS 2 mg IV PRN pain. Take Aspirin 81 mg PO OD."],
+    )
+
+
 # -------------------------------------------------------------------------
 # API Endpoints
 # -------------------------------------------------------------------------
@@ -195,6 +205,24 @@ def analyze_discharge_summary(request: AnalyzeRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error executing clinical pipeline: {str(e)}",
         )
+
+
+@app.post("/api/disambiguate", summary="MeDAL Abbreviation Disambiguation (Stage 1)")
+def disambiguate_text_endpoint(request: DisambiguateRequest):
+    """
+    Detects and disambiguates clinical abbreviations with character offsets
+    and context-resolved expansions using the MeDAL knowledge base.
+    """
+    text = request.text.strip()
+    if not text:
+        return {"status": "success", "total_abbreviations": 0, "abbreviations": []}
+
+    results = resolve_clinical_abbreviations(text)
+    return {
+        "status": "success",
+        "total_abbreviations": len(results),
+        "abbreviations": results,
+    }
 
 
 if __name__ == "__main__":
