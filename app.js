@@ -420,9 +420,13 @@ function simulateOCRScan() {
   ctx.fillText('℞', 30, 110);
 
   // Handwritten/Printed text lines
+  ctx.fillStyle = '#b91c1c';
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText('[SYNTHETIC / DE-IDENTIFIED SAMPLE]', 80, 80);
+
   ctx.fillStyle = '#0f172a';
-  ctx.font = '16px monospace';
-  ctx.fillText('Patient: Miller, Robert | Age: 68 | Date: 11/10/2026', 80, 100);
+  ctx.font = '15px monospace';
+  ctx.fillText('Synthetic Patient ID: SYN-CASE-001 | Age: 68 | Date: 11/10/2026', 80, 105);
   ctx.fillText('1. Aspirin 81 mg PO QD indefinitely', 80, 140);
   ctx.fillText('2. Clopidogrel (Plavix) 75 mg PO QD x 12 mos', 80, 175);
   ctx.fillText('3. Warfarin (Coumadin) 5 mg PO QD (Afib)', 80, 210);
@@ -444,7 +448,7 @@ function simulateOCRProcessing() {
   setTimeout(() => {
     elements.ocrStatus.innerHTML = '✅ OCR Extraction Complete! 5 medications recognized.';
     // Switch to text tab and populate extracted text
-    elements.clinicalTextarea.value = `PRESCRIPTION SCAN EXTRACTION:\nPatient: Miller, Robert | Age: 68\n1. Aspirin 81 mg PO QD indefinitely.\n2. Clopidogrel (Plavix) 75 mg PO QD.\n3. Warfarin (Coumadin) 5 mg PO QD.\n4. Atorvastatin (Lipitor) 80 mg PO QHS.\n5. Omeprazole 20 mg PO QD.\nALLERGIES: Sulfa drugs.\nCONDITIONS: STEMI, Hypertension, Atrial Fibrillation.`;
+    elements.clinicalTextarea.value = `[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nPRESCRIPTION SCAN EXTRACTION:\nSynthetic Patient ID: SYN-CASE-001 | Age: 68\n1. Aspirin 81 mg PO QD indefinitely.\n2. Clopidogrel (Plavix) 75 mg PO QD.\n3. Warfarin (Coumadin) 5 mg PO QD.\n4. Atorvastatin (Lipitor) 80 mg PO QHS.\n5. Omeprazole 20 mg PO QD.\nALLERGIES: Sulfa drugs.\nCONDITIONS: STEMI, Hypertension, Atrial Fibrillation.`;
     
     // Auto trigger analysis
     runAnalysis();
@@ -463,9 +467,9 @@ async function loadSampleCases() {
     elements.sampleSelector.addEventListener('change', (e) => {
       const caseId = e.target.value;
       if (caseId === 'custom') {
-        elements.clinicalTextarea.value = '';
-        elements.patientName.value = '';
-        elements.patientAge.value = '';
+        elements.clinicalTextarea.value = '[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ORDERS:\n1. ...';
+        elements.patientName.value = 'SYN-CASE-CUSTOM (Synthetic Scratchpad)';
+        elements.patientAge.value = '65';
         elements.patientConditions.value = '';
         elements.patientAllergies.value = '';
       } else if (caseId) {
@@ -484,15 +488,15 @@ async function loadSampleCases() {
 }
 
 function loadInitialCase(caseId) {
-  const c = state.sampleCases.find(item => item.id === caseId);
+  const c = state.sampleCases.find(item => item.id === caseId || item.synthetic_id === caseId);
   if (!c) return;
 
-  elements.sampleSelector.value = caseId;
+  elements.sampleSelector.value = c.id;
   elements.clinicalTextarea.value = c.doctor_raw_text;
-  elements.patientName.value = c.patient.name;
-  elements.patientAge.value = c.patient.age;
-  elements.patientConditions.value = c.patient.known_conditions.join(', ');
-  elements.patientAllergies.value = c.patient.allergies.join(', ');
+  elements.patientName.value = (c.patient && c.patient.name) ? c.patient.name : `SYN-${caseId}`;
+  elements.patientAge.value = (c.patient && c.patient.age) || 65;
+  elements.patientConditions.value = (c.patient && c.patient.known_conditions) ? c.patient.known_conditions.join(', ') : '';
+  elements.patientAllergies.value = (c.patient && c.patient.allergies) ? c.patient.allergies.join(', ') : '';
 
   runAnalysis();
 }
