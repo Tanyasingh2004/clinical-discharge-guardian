@@ -1,3 +1,4 @@
-# Ignore Python model downloading and auxiliary scripts in Vercel build
+# Ignore Python backend and auxiliary scripts in Vercel build
 scripts/*.py
 scripts/requirements.txt
+backend/

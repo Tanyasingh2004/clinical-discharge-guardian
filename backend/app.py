@@ -1,0 +1,203 @@
+"""
+CareGuardian FastAPI Server
+Powered by open Small Language Models (SLMs), PyTorch, and Hugging Face Transformers.
+Features:
+- Biomedical Named Entity Recognition (d4data/biomedical-ner-all)
+- Medical Abbreviation Disambiguation (MeDAL 14.3M Corpus)
+- Deterministic DDI & Polypharmacy Shield (TWOSIDES / FDA MedWatch)
+- Constrained Bilingual Plain-Language Rewriting (Qwen-2.5-3B-Instruct in Hindi & Bengali)
+- NLI Factual Consistency & Faithfulness Check (DeBERTa-v3)
+- Calibrated Safety Scoring & Human-in-the-Loop Clinical Routing
+"""
+
+import os
+from typing import Dict, Any, List, Optional, Literal
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from backend.config import (
+    SLM_MODEL_ID,
+    NER_MODEL_ID,
+    NLI_MODEL_ID,
+    CONFIDENCE_THRESHOLD,
+    ALLOWED_ORIGINS,
+    ALLOWED_ORIGIN_REGEX,
+    get_device,
+    get_quantization_mode,
+)
+from backend.pipeline import run_clinical_discharge_pipeline
+
+
+# -------------------------------------------------------------------------
+# Lifecycle & Model Loading
+# -------------------------------------------------------------------------
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Application startup and shutdown hooks.
+    Initializes hardware accelerator information and logging.
+    """
+    device = get_device()
+    quant_mode = get_quantization_mode()
+    print("=" * 70)
+    print(" 🏥 CareGuardian Open Biomedical SLM Backend Initialized")
+    print(f" • Device Accelerator: {device.upper()}")
+    print(f" • Quantization Mode: {quant_mode}")
+    print(f" • Primary SLM: {SLM_MODEL_ID}")
+    print(f" • Clinical NER Encoder: {NER_MODEL_ID}")
+    print(f" • NLI Factual Consistency: {NLI_MODEL_ID}")
+    print(f" • Safety Routing Threshold: {CONFIDENCE_THRESHOLD}")
+    print("=" * 70)
+    yield
+    print("[Shutdown] CareGuardian SLM Backend stopped cleanly.")
+
+
+# -------------------------------------------------------------------------
+# FastAPI Application Initialization
+# -------------------------------------------------------------------------
+app = FastAPI(
+    title="CareGuardian Clinical SLM Backend",
+    description=(
+        "Open-source Small Language Model (SLM) & Deterministic Knowledge Graph API "
+        "for clinical discharge safety, polypharmacy interaction triage, and 5th-grade bilingual translation."
+    ),
+    version="2.4.0",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+# Enable CORS for localhost and Vercel domains
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# -------------------------------------------------------------------------
+# Pydantic Request & Response Schemas
+# -------------------------------------------------------------------------
+class HealthResponse(BaseModel):
+    status: str = "online"
+    service: str = "CareGuardian Open Biomedical SLM Backend"
+    version: str = "2.4.0"
+    device: str
+    quantization_mode: str
+    models: Dict[str, str]
+    confidence_threshold: float
+    synthetic_notice: str = "Uses only open, de-identified, and synthetic data (MeDAL / Safe Harbor)."
+
+
+class AnalyzeRequest(BaseModel):
+    discharge_text: str = Field(
+        ...,
+        min_length=10,
+        description="Unstructured clinical discharge summary text to analyze",
+        examples=[
+            "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\n"
+            "PATIENT ID: SYN-CASE-001 | AGE: 68\n"
+            "DISCHARGE MEDICATIONS:\n"
+            "1. Aspirin 81 mg PO QD indefinitely.\n"
+            "2. Clopidogrel 75 mg PO QD.\n"
+            "3. Warfarin 5 mg PO QD.\n"
+            "4. Omeprazole 20 mg PO QD.\n"
+            "5. Atorvastatin 80 mg PO QHS."
+        ],
+    )
+    target_language: Literal["Hindi", "Bengali"] = Field(
+        default="Hindi",
+        description="Target Indian language for constrained bilingual patient instructions",
+    )
+    confidence_threshold: Optional[float] = Field(
+        default=CONFIDENCE_THRESHOLD,
+        ge=0.0,
+        le=1.0,
+        description="Calibrated safety confidence threshold for human-review routing",
+    )
+
+
+# -------------------------------------------------------------------------
+# API Endpoints
+# -------------------------------------------------------------------------
+@app.get("/", summary="Root Health & Discovery")
+def root_endpoint():
+    """Root endpoint providing service metadata and discovery link."""
+    return {
+        "service": "CareGuardian Open Biomedical SLM API",
+        "version": "2.4.0",
+        "docs": "/docs",
+        "health": "/api/health",
+        "analyze": "/api/analyze",
+    }
+
+
+@app.get("/api/health", response_model=HealthResponse, summary="System Health & Model Status")
+def health_check():
+    """
+    Returns active Hugging Face model names, hardware device (cuda/cpu),
+    quantization mode, and the active confidence threshold.
+    """
+    device = get_device()
+    quant_mode = get_quantization_mode()
+
+    return HealthResponse(
+        status="online",
+        service="CareGuardian Open Biomedical SLM Backend",
+        version="2.4.0",
+        device=device,
+        quantization_mode=quant_mode,
+        models={
+            "slm_bilingual_rewriter": SLM_MODEL_ID,
+            "clinical_ner_encoder": NER_MODEL_ID,
+            "nli_factual_consistency": NLI_MODEL_ID,
+        },
+        confidence_threshold=CONFIDENCE_THRESHOLD,
+    )
+
+
+@app.post("/api/analyze", summary="Run Multimodal Clinical Pipeline")
+def analyze_discharge_summary(request: AnalyzeRequest):
+    """
+    Executes the 6-stage clinical pipeline on a clinical discharge summary:
+    1. Biomedical NER (medications, conditions, allergies)
+    2. MeDAL Abbreviation Disambiguation
+    3. Deterministic DDI & Safety Evaluation (TWOSIDES)
+    4. Plain-Language & Constrained Bilingual Rewriting (Hindi / Bengali)
+    5. NLI Factual Consistency & Entailment Check (DeBERTa-v3)
+    6. Calibrated Safety Scoring & Human Review Routing
+    """
+    text = request.discharge_text.strip()
+    if not text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Discharge text cannot be empty.",
+        )
+
+    threshold = request.confidence_threshold if request.confidence_threshold is not None else CONFIDENCE_THRESHOLD
+
+    try:
+        pipeline_output = run_clinical_discharge_pipeline(
+            discharge_text=text,
+            target_language=request.target_language,
+            confidence_threshold=threshold,
+        )
+        return pipeline_output
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error executing clinical pipeline: {str(e)}",
+        )
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("backend.app:app", host="0.0.0.0", port=port, reload=True)
