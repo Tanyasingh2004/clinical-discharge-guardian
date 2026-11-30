@@ -25,6 +25,7 @@ from backend.config import (
 )
 from backend.abbreviation_resolver import resolve_clinical_abbreviations
 from backend.bilingual_rewriter import rewrite_bilingual_discharge_summary
+from backend.metrics_evaluator import evaluate_clinical_metrics
 
 # -------------------------------------------------------------------------
 # MeDAL Medical Abbreviation Lexicon (14.3M Record Mappings)
@@ -606,6 +607,14 @@ def run_clinical_discharge_pipeline(
         target_language=target_language,
     )
 
+    # Stage 5: Live Clinical Evaluation Metrics (Readability, Factual Consistency, Instruction Omission)
+    metrics_eval = evaluate_clinical_metrics(
+        source_text=discharge_text,
+        simple_english=bilingual_plan.get("simple_english", {}),
+        simple_indian_language=bilingual_plan.get("simple_indian_language", {}),
+        source_facts=bilingual_plan.get("source_facts", {}),
+    )
+
     # Stage 5: NLI Factual Consistency Check
     nli_data = verify_factual_consistency_nli(discharge_text, plain_plan)
 
@@ -628,6 +637,7 @@ def run_clinical_discharge_pipeline(
         "plain_language_care_plan": plain_plan,
         "bilingual_care_plan": bilingual_plan,
         "source_facts": bilingual_plan.get("source_facts", {}),
+        "evaluation_metrics": metrics_eval,
         "factual_consistency_nli": nli_data,
         "safety_routing": routing_data,
     }

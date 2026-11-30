@@ -10,6 +10,7 @@ const {
   resolveClinicalAbbreviations,
   extractStructuredClinicalFacts,
   rewriteBilingualCarePlan,
+  evaluateClinicalMetrics,
   clinicalSamples,
   ddiDatabase
 } = require('../lib/clinical-engine.js');
@@ -95,6 +96,22 @@ assert(hindiPlan.generation_metrics.overall_generation_confidence >= 0.80, `Main
 const bengaliPlan = rewriteBilingualCarePlan(case1.doctor_raw_text, "Bengali");
 assert(bengaliPlan.simple_indian_language.language === "Bengali", "Generated Bengali script care plan.");
 assert(bengaliPlan.simple_indian_language.medicines.some(m => m.includes("ওয়ারফারিন") || m.includes("Warfarin")), "Preserved dual transliteration for Warfarin in Bengali.");
+
+// 8. Test Stage 3: Live Clinical Evaluation Metrics (Readability, NLI Consistency, Omission Rate)
+console.log("\n--- Testing Stage 3: Live Clinical Evaluation Metrics ---");
+const metrics1 = evaluateClinicalMetrics(
+  case1.doctor_raw_text,
+  hindiPlan.simple_english,
+  hindiPlan.simple_indian_language,
+  hindiPlan.source_facts
+);
+assert(metrics1.readability.source_fk_grade >= 10.0, `Source readability measured at Grade ${metrics1.readability.source_fk_grade}.`);
+assert(metrics1.readability.rewritten_fk_grade <= 6.5, `Rewritten readability targeted Grade ${metrics1.readability.rewritten_fk_grade} (≤ Grade 6.5).`);
+assert(metrics1.readability.grade_reduction >= 5.0, `Achieved -${metrics1.readability.grade_reduction} reading grade level reduction.`);
+assert(metrics1.factual_consistency.score >= 0.90, `NLI factual consistency verified at ${metrics1.factual_consistency.percentage}%.`);
+assert(metrics1.factual_consistency.flagged_count === 0, "Zero hallucinated drug or numerical dosage entities.");
+assert(metrics1.instruction_omission.omission_rate === 0.0, "Zero instruction omissions (100% atomic fact preservation).");
+assert(metrics1.overall_evaluation.all_passed === true, "All Stage 3 safety & accessibility benchmarks PASSED.");
 
 console.log("\n------------------------------------------------------------------");
 console.log(`Summary: ${passed}/${total} assertions passed (${Math.round((passed/total)*100)}% Success Rate).`);

@@ -31,6 +31,7 @@ from backend.config import (
 from backend.pipeline import run_clinical_discharge_pipeline
 from backend.abbreviation_resolver import resolve_clinical_abbreviations
 from backend.bilingual_rewriter import rewrite_bilingual_discharge_summary
+from backend.metrics_evaluator import evaluate_clinical_metrics
 
 
 # -------------------------------------------------------------------------
@@ -147,6 +148,14 @@ class BilingualRewriteRequest(BaseModel):
         default="Hindi",
         description="Target Indian language for constrained patient care plan (Hindi / Bengali)",
     )
+
+
+class MetricsEvaluationRequest(BaseModel):
+    source_text: str = Field(..., min_length=10, description="Original clinical discharge summary note")
+    simple_english: Optional[Dict[str, Any]] = Field(default=None, description="Rewritten simple English instructions")
+    simple_indian_language: Optional[Dict[str, Any]] = Field(default=None, description="Rewritten Indian language instructions")
+    source_facts: Optional[Dict[str, Any]] = Field(default=None, description="Extracted atomic clinical facts")
+    target_language: Literal["Hindi", "Bengali"] = Field(default="Hindi", description="Target Indian language")
 
 
 # -------------------------------------------------------------------------
@@ -266,6 +275,44 @@ def bilingual_rewrite_endpoint(request: BilingualRewriteRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Bilingual rewriting error: {str(e)}",
+        )
+
+
+@app.post("/api/evaluate-metrics", summary="Live Clinical Metrics Scorecard (Stage 3)")
+def evaluate_metrics_endpoint(request: MetricsEvaluationRequest):
+    """
+    Stage 3 Live Clinical Evaluation Metrics:
+    - Readability: Flesch-Kincaid Grade Level & Grade Reduction
+    - Factual Consistency Score: Sentence-level NLI entailment & anti-hallucination shield
+    - Instruction Omission Rate: Fact checklist verification with exact dropped items
+    """
+    source_text = request.source_text.strip()
+    if not source_text:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Source text cannot be empty.")
+
+    # If outputs are not passed, generate them first
+    simple_en = request.simple_english
+    simple_ind = request.simple_indian_language
+    source_facts = request.source_facts
+
+    if not simple_en or not source_facts:
+        rewriter_out = rewrite_bilingual_discharge_summary(source_text, target_language=request.target_language)
+        simple_en = rewriter_out.get("simple_english", {})
+        simple_ind = rewriter_out.get("simple_indian_language", {})
+        source_facts = rewriter_out.get("source_facts", {})
+
+    try:
+        metrics = evaluate_clinical_metrics(
+            source_text=source_text,
+            simple_english=simple_en,
+            simple_indian_language=simple_ind or {},
+            source_facts=source_facts or {},
+        )
+        return metrics
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error computing clinical metrics: {str(e)}",
         )
 
 

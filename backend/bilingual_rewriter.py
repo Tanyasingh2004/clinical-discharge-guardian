@@ -190,36 +190,45 @@ def extract_structured_clinical_facts(text: str) -> Dict[str, Any]:
                     })
 
     # 2. Warnings and Red Flags parsing
-    rf_match = re.search(r"RED FLAGS?\s*:\s*([^\n\.]+)", text, re.IGNORECASE)
+    rf_match = re.search(r"RED FLAGS?|WARNING SIGNS?[^\n]*:\s*([^\n]+(?:\n\s*-[^\n]+)*)", text, re.IGNORECASE)
     if rf_match:
-        raw_flags = rf_match.group(1).split(",")
-        for f in raw_flags:
-            clean = f.strip()
+        lines = rf_match.group(0).split("\n")
+        for line in lines[1:]:
+            clean = re.sub(r"^[\s\-\*•\d\.]+", "", line).strip()
             if clean:
                 warnings_red_flags.append(clean)
-    else:
+    if not warnings_red_flags:
         # Fallback keywords
         default_symptoms = ["Angioedema (Lip/Throat Swelling)", "Diaphoresis (Cold Sweats)", "Retrosternal Chest Pressure", "Syncope (Fainting)", "Overt Hemorrhage (Bleeding)"]
         warnings_red_flags.extend(default_symptoms)
 
-    # 3. Activity and Diet Restrictions
-    diet_match = re.search(r"DIET\s*:\s*([^\n]+)", text, re.IGNORECASE)
-    if diet_match:
-        activity_and_diet.append(f"Diet: {diet_match.group(1).strip()}")
+    # 3. Activity and Diet Restrictions & Instructions Parsing
+    instr_block = ""
+    instr_match = re.search(r"(?:INSTRUCTIONS|PRECAUTIONS|PLAN)[^\n]*:\s*([^\n]+(?:\n\s*-[^\n]+)*)", text, re.IGNORECASE)
+    if instr_match:
+        instr_block = instr_match.group(0)
 
-    act_match = re.search(r"ACTIVITY\s*:\s*([^\n]+)", text, re.IGNORECASE)
-    if act_match:
-        activity_and_diet.append(f"Activity: {act_match.group(1).strip()}")
+    for line in text.split("\n"):
+        clean_line = re.sub(r"^[\s\-\*•\d\.]+", "", line).strip()
+        lower_line = clean_line.lower()
+        if not clean_line or len(clean_line) < 5:
+            continue
 
-    plan_match = re.search(r"PLAN\s*:\s*([^\n]+)", text, re.IGNORECASE)
-    if plan_match and "hydration" in plan_match.group(1).lower():
-        activity_and_diet.append("Hydration: Maintain strict oral fluid intake as advised.")
+        if ("do not" in lower_line or "avoid" in lower_line or "never stop" in lower_line) and ("nsaid" in lower_line or "blood thinner" in lower_line or "grapefruit" in lower_line or "pill" in lower_line):
+            if clean_line not in negations:
+                negations.append(clean_line)
+        elif ("diet" in lower_line or "sodium" in lower_line or "fluid" in lower_line or "lifting" in lower_line or "walk" in lower_line) and not lower_line.startswith("admission") and not lower_line.startswith("history"):
+            if clean_line not in activity_and_diet:
+                activity_and_diet.append(clean_line)
+        elif ("follow up" in lower_line or "clinic" in lower_line or "appointment" in lower_line or "repeat" in lower_line) and ("days" in lower_line or "week" in lower_line or "dr" in lower_line or "cardiology" in lower_line):
+            if clean_line not in follow_up:
+                follow_up.append(clean_line)
 
     if not activity_and_diet:
         activity_and_diet = [
-            "Low sodium (2g/day) and low saturated fat diet.",
-            "Strict fluid restriction (1.5L/day maximum).",
-            "No heavy lifting (> 10 lbs) for 2 weeks; walk three times daily."
+            "Strict low-sodium and low-saturated fat diet.",
+            "Fluid restriction (1.5L/day maximum).",
+            "No heavy lifting (> 10 lbs) for 2 weeks; light daily walking permitted."
         ]
 
     # 4. Follow-Up Instructions

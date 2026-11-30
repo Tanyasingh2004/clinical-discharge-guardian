@@ -505,6 +505,78 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
               </div>
             </div>
 
+            <!-- ==========================================================
+                 STAGE 3: LIVE CLINICAL EVALUATION METRICS SCORECARD
+                 ========================================================== -->
+            <div id="evaluation-metrics-bar" class="evaluation-metrics-bar" aria-label="Clinical NLP Evaluation Metrics Scorecard">
+              <div class="metrics-bar-header">
+                <div class="metrics-header-title">
+                  <span class="metrics-header-icon" aria-hidden="true">📊</span>
+                  <span class="metrics-title-text">Live Evaluation Metrics Scorecard</span>
+                  <span class="metrics-chip-live">Live Evaluated</span>
+                </div>
+                <span class="metrics-header-sub">Flesch-Kincaid Readability • NLI Factual Entailment • Fact Preservation</span>
+              </div>
+
+              <div class="metrics-cards-grid">
+                <!-- Card 1: Readability -->
+                <div class="metric-card metric-readability" id="metric-card-readability">
+                  <div class="metric-top">
+                    <span class="metric-label"><span aria-hidden="true">📖</span> Readability (Flesch-Kincaid)</span>
+                    <span class="metric-badge-pill badge-emerald" id="metric-readability-reduction">-8.0 Grades</span>
+                  </div>
+                  <div class="metric-main-value">
+                    <span class="grade-source" id="metric-source-grade">Grade 13.4</span>
+                    <span class="grade-arrow" aria-hidden="true">→</span>
+                    <span class="grade-target" id="metric-target-grade">Grade 5.4</span>
+                  </div>
+                  <div class="metric-subtext" id="metric-readability-sub">Clinician Level → 5th-Grade Universal Literacy</div>
+                </div>
+
+                <!-- Card 2: Factual Consistency -->
+                <div class="metric-card metric-consistency" id="metric-card-consistency">
+                  <div class="metric-top">
+                    <span class="metric-label"><span aria-hidden="true">🛡️</span> Factual Consistency</span>
+                    <span class="metric-status-indicator status-green" id="metric-consistency-indicator" title="Safe: Entailment verified">
+                      <span class="status-dot"></span> <span id="metric-consistency-status">PASSED</span>
+                    </span>
+                  </div>
+                  <div class="metric-main-value">
+                    <span class="metric-num-lg" id="metric-consistency-num">98.5%</span>
+                  </div>
+                  <div class="metric-subtext" id="metric-consistency-sub">NLI Entailment &amp; 0 Hallucinations</div>
+                  <!-- Flagged sentences collapsible alert (shown if < 95% or flagged) -->
+                  <div class="metric-flagged-container" id="metric-flagged-container" hidden>
+                    <details class="metric-flagged-details">
+                      <summary class="metric-flagged-summary">
+                        <span>⚠️ <strong id="metric-flagged-count">0</strong> Sentence(s) Flagged for Review</span>
+                      </summary>
+                      <ul class="metric-flagged-list" id="metric-flagged-list"></ul>
+                    </details>
+                  </div>
+                </div>
+
+                <!-- Card 3: Instruction Omission Rate -->
+                <div class="metric-card metric-omission" id="metric-card-omission">
+                  <div class="metric-top">
+                    <span class="metric-label"><span aria-hidden="true">📋</span> Instruction Omission Rate</span>
+                    <span class="metric-badge-pill badge-blue" id="metric-omission-coverage">14 of 14 Preserved</span>
+                  </div>
+                  <div class="metric-main-value">
+                    <span class="metric-num-lg" id="metric-omission-num">0.0%</span>
+                  </div>
+                  <div class="metric-subtext" id="metric-omission-sub">100% Ground Truth Checklist Retained</div>
+                  <!-- Omitted items alert (shown if omission_rate > 0) -->
+                  <div class="metric-omitted-container" id="metric-omitted-container" hidden>
+                    <div class="metric-omitted-alert">
+                      <span class="omitted-alert-title">🚨 Omitted Instructions Detected:</span>
+                      <ul class="metric-omitted-list" id="metric-omitted-list"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Safety Tabs (Alerts, Schedule, Plain Language, Ask AI) -->
             <div class="results-tabs" role="tablist" aria-label="Analysis Results">
               <button class="res-tab-btn active" role="tab" aria-selected="true" data-panel="tab-alerts">

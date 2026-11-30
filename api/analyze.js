@@ -4,7 +4,8 @@ const {
   translateToPlainLanguage,
   resolveClinicalAbbreviations,
   extractStructuredClinicalFacts,
-  rewriteBilingualCarePlan
+  rewriteBilingualCarePlan,
+  evaluateClinicalMetrics
 } = require('../lib/clinical-engine.js');
 
 function sendJson(res, statusCode, data) {
@@ -80,6 +81,12 @@ module.exports = async (req, res) => {
     const resolvedAbbreviations = resolveClinicalAbbreviations(rawClinicalText);
     const targetLanguage = payload.target_language || 'Hindi';
     const bilingualCarePlan = rewriteBilingualCarePlan(rawClinicalText, targetLanguage);
+    const evaluationMetrics = evaluateClinicalMetrics(
+      rawClinicalText,
+      bilingualCarePlan.simple_english,
+      bilingualCarePlan.simple_indian_language,
+      bilingualCarePlan.source_facts
+    );
 
     const schedule = {
       morning: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Morning'))),
@@ -104,7 +111,8 @@ module.exports = async (req, res) => {
       plain_language_guide: plainLanguage,
       resolved_abbreviations: resolvedAbbreviations,
       bilingual_care_plan: bilingualCarePlan,
-      source_facts: bilingualCarePlan.source_facts
+      source_facts: bilingualCarePlan.source_facts,
+      evaluation_metrics: evaluationMetrics
     });
   } catch (err) {
     return sendJson(res, 400, { error: err.message });
