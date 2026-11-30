@@ -24,6 +24,7 @@ from backend.config import (
     get_quantization_config,
 )
 from backend.abbreviation_resolver import resolve_clinical_abbreviations
+from backend.bilingual_rewriter import rewrite_bilingual_discharge_summary
 
 # -------------------------------------------------------------------------
 # MeDAL Medical Abbreviation Lexicon (14.3M Record Mappings)
@@ -600,6 +601,10 @@ def run_clinical_discharge_pipeline(
         ddi_data["alerts"],
         target_language=target_language,
     )
+    bilingual_plan = rewrite_bilingual_discharge_summary(
+        discharge_text=discharge_text,
+        target_language=target_language,
+    )
 
     # Stage 5: NLI Factual Consistency Check
     nli_data = verify_factual_consistency_nli(discharge_text, plain_plan)
@@ -621,6 +626,8 @@ def run_clinical_discharge_pipeline(
         "resolved_abbreviations": abbreviations,
         "ddi_safety_evaluation": ddi_data,
         "plain_language_care_plan": plain_plan,
+        "bilingual_care_plan": bilingual_plan,
+        "source_facts": bilingual_plan.get("source_facts", {}),
         "factual_consistency_nli": nli_data,
         "safety_routing": routing_data,
     }

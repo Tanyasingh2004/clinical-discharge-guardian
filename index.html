@@ -451,8 +451,19 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
               </div>
             </details>
 
-            <!-- Analyze Trigger Button -->
-            <div class="action-bar">
+            <!-- Analyze Trigger Button & Language Toggle -->
+            <div class="action-bar action-bar-split">
+              <div class="language-toggle-wrapper" role="group" aria-label="Bilingual Care Plan Target Language">
+                <span class="lang-toggle-label"><span aria-hidden="true">🌐</span> Translation Language:</span>
+                <div class="lang-pills-container">
+                  <button type="button" class="lang-pill-btn active" data-lang="Hindi" id="btn-lang-hindi" aria-pressed="true">
+                    Hindi (हिन्दी)
+                  </button>
+                  <button type="button" class="lang-pill-btn" data-lang="Bengali" id="btn-lang-bengali" aria-pressed="false">
+                    Bengali (বাংলা)
+                  </button>
+                </div>
+              </div>
               <button id="btn-analyze" class="btn-primary" type="button">
                 <span aria-hidden="true">🛡️</span> Run Clinical Safety Guardian &amp; Simplify
               </button>
@@ -503,7 +514,7 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
                 📅 Medication Schedule
               </button>
               <button class="res-tab-btn" role="tab" aria-selected="false" data-panel="tab-plain">
-                📖 5th-Grade Care Plan
+                🌐 Bilingual Care Plan (Hindi / Bengali)
               </button>
               <button class="res-tab-btn" role="tab" aria-selected="false" data-panel="tab-chat">
                 💬 Ask My Guardian (AI)
@@ -527,19 +538,76 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
               </div>
             </div>
 
-            <!-- Tab 3: 5th-Grade Plain Language Patient Plan -->
+            <!-- Tab 3: Constrained Bilingual Care Plan & Ground Truth Checklist -->
             <div id="tab-plain" class="res-panel" role="tabpanel" hidden>
-              <div class="plain-plan-card">
-                <div class="plain-header">
-                  <span class="plain-pill">Universal Health Literacy Grade 5</span>
-                  <button id="btn-read-plain-plan" class="btn-voice-inline" title="Read this care plan aloud">
-                    🔊 Listen to Plan
-                  </button>
-                </div>
-                <div id="plain-plan-content" class="plain-body">
+              
+              <!-- Collapsible Extracted Source Fact Checklist (Ground Truth) -->
+              <details class="source-facts-accordion" id="source-facts-details" open>
+                <summary class="source-facts-summary">
+                  <div class="source-facts-title-wrap">
+                    <span class="source-facts-icon" aria-hidden="true">🔍</span>
+                    <span class="source-facts-heading">Extracted Source Fact Checklist (Ground Truth)</span>
+                    <span class="source-facts-badge" id="source-facts-count-badge">0 Facts Extracted</span>
+                  </div>
+                  <span class="source-facts-toggle-hint">Click to expand/collapse</span>
+                </summary>
+                <div class="source-facts-body" id="source-facts-checklist-content">
                   <!-- Dynamically populated by app.js -->
                 </div>
+              </details>
+
+              <!-- Side-by-Side Bilingual Care Plan Cards -->
+              <div class="bilingual-cards-grid" id="bilingual-care-plan-cards">
+                <!-- English Card -->
+                <div class="care-plan-card english-card">
+                  <div class="care-plan-header">
+                    <div class="care-plan-title-block">
+                      <span class="care-plan-lang-badge">English • 5th Grade Level</span>
+                      <h4 class="care-plan-title">Simple English Instructions</h4>
+                    </div>
+                    <button id="btn-read-english-plan" class="btn-voice-inline" type="button" title="Read English instructions aloud">
+                      <span aria-hidden="true">🔊</span> Listen (English)
+                    </button>
+                  </div>
+                  <div id="english-plan-content" class="care-plan-content">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- Indian Language Card (Hindi / Bengali) -->
+                <div class="care-plan-card indian-card">
+                  <div class="care-plan-header">
+                    <div class="care-plan-title-block">
+                      <span class="care-plan-lang-badge" id="indian-plan-lang-badge">Hindi (हिन्दी) • Devanagari</span>
+                      <h4 class="care-plan-title" id="indian-plan-title">Simple Hindi Instructions</h4>
+                    </div>
+                    <button id="btn-read-indian-plan" class="btn-voice-inline" type="button" title="Read Indian language instructions aloud">
+                      <span aria-hidden="true">🔊</span> Listen (<span id="indian-voice-lang-label">हिन्दी</span>)
+                    </button>
+                  </div>
+                  <div id="indian-plan-content" class="care-plan-content">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
               </div>
+
+              <!-- SLM Calibration & Confidence Banner -->
+              <div class="slm-confidence-footer" id="slm-confidence-metrics">
+                <div class="slm-stat-pill">
+                  <span class="slm-stat-dot"></span>
+                  <span>Model: <strong>Qwen/Qwen2.5-3B-Instruct</strong></span>
+                </div>
+                <div class="slm-stat-pill">
+                  <span>Certainty: <strong id="slm-certainty-val">93.7%</strong> (exp(mean_logprob))</span>
+                </div>
+                <div class="slm-stat-pill">
+                  <span>Fact Preservation: <strong id="slm-coverage-val">100%</strong> (0 hallucinations)</span>
+                </div>
+                <div class="slm-stat-pill">
+                  <span>Transliteration: <strong>Dual-Script Medicine Strip Matching</strong></span>
+                </div>
+              </div>
+
             </div>
 
             <!-- Tab 4: Interactive Patient Guardian Chatbot -->

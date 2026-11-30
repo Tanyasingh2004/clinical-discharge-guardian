@@ -2989,3 +2989,377 @@ body {
   background: rgba(56, 189, 248, 0.12);
   color: #7dd3fc;
 }
+
+/* ==========================================================================
+   Stage 2: Language Selector, Bilingual Cards & Ground Truth Fact Checklist
+   ========================================================================== */
+.action-bar-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.language-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 9999px;
+  padding: 0.35rem 0.75rem;
+}
+
+.lang-toggle-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.lang-pills-container {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.lang-pill-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-pill-btn:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.lang-pill-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #ffffff;
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+/* Collapsible Source Fact Checklist (Ground Truth) */
+.source-facts-accordion {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.source-facts-accordion:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.source-facts-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  background: rgba(30, 41, 59, 0.6);
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  list-style: none;
+}
+
+.source-facts-summary::-webkit-details-marker {
+  display: none;
+}
+
+.source-facts-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.source-facts-icon {
+  font-size: 1.1rem;
+}
+
+.source-facts-badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.source-facts-toggle-hint {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-weight: normal;
+}
+
+.source-facts-body {
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fact-section-block {
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.fact-section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fact-section-title.title-meds { color: #38bdf8; }
+.fact-section-title.title-negations { color: #f87171; }
+.fact-section-title.title-restrictions { color: #fbbf24; }
+.fact-section-title.title-warnings { color: #f43f5e; }
+.fact-section-title.title-followup { color: #a78bfa; }
+
+.fact-item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.fact-item-list li {
+  padding-left: 1.2rem;
+  position: relative;
+  line-height: 1.45;
+}
+
+.fact-item-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0.35rem;
+  color: #94a3b8;
+}
+
+/* Side-by-Side Bilingual Care Plan Cards */
+.bilingual-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .bilingual-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.care-plan-card {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.care-plan-card.english-card {
+  border-top: 3px solid #38bdf8;
+}
+
+.care-plan-card.indian-card {
+  border-top: 3px solid #10b981;
+}
+
+.care-plan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  background: rgba(30, 41, 59, 0.5);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.care-plan-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.care-plan-lang-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.care-plan-card.english-card .care-plan-lang-badge {
+  color: #7dd3fc;
+}
+
+.care-plan-card.indian-card .care-plan-lang-badge {
+  color: #6ee7b7;
+}
+
+.care-plan-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.btn-voice-inline {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 9999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.2s ease;
+}
+
+.care-plan-card.indian-card .btn-voice-inline {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.btn-voice-inline:hover {
+  background: rgba(56, 189, 248, 0.25);
+  transform: translateY(-1px);
+}
+
+.care-plan-card.indian-card .btn-voice-inline:hover {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.care-plan-content {
+  padding: 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.care-plan-summary-box {
+  background: rgba(30, 41, 59, 0.4);
+  border-left: 3px solid #38bdf8;
+  padding: 0.75rem 1rem;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.care-plan-card.indian-card .care-plan-summary-box {
+  border-left-color: #10b981;
+}
+
+.care-plan-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.care-plan-section-heading {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.care-plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.care-plan-list li {
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+
+.care-plan-list li strong {
+  color: #f1f5f9;
+}
+
+.care-plan-list.warning-list li {
+  border-color: rgba(244, 63, 94, 0.25);
+  background: rgba(244, 63, 94, 0.05);
+}
+
+/* SLM Calibration & Confidence Footer */
+.slm-confidence-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+}
+
+.slm-stat-pill {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(30, 41, 59, 0.6);
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.slm-stat-pill strong {
+  color: #38bdf8;
+}
+
+.slm-stat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  box-shadow: 0 0 6px #10b981;
+}

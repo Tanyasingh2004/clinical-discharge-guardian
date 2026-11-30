@@ -30,6 +30,7 @@ from backend.config import (
 )
 from backend.pipeline import run_clinical_discharge_pipeline
 from backend.abbreviation_resolver import resolve_clinical_abbreviations
+from backend.bilingual_rewriter import rewrite_bilingual_discharge_summary
 
 
 # -------------------------------------------------------------------------
@@ -133,6 +134,21 @@ class DisambiguateRequest(BaseModel):
     )
 
 
+class BilingualRewriteRequest(BaseModel):
+    discharge_text: str = Field(
+        ...,
+        min_length=10,
+        description="Unstructured clinical text to rewrite into constrained 5th-grade English and Hindi/Bengali",
+        examples=[
+            "Patient discharged on Warfarin 5mg PO daily. Monitor for severe chest pain or shortness of breath. No Ibuprofen."
+        ],
+    )
+    target_language: Literal["Hindi", "Bengali"] = Field(
+        default="Hindi",
+        description="Target Indian language for constrained patient care plan (Hindi / Bengali)",
+    )
+
+
 # -------------------------------------------------------------------------
 # API Endpoints
 # -------------------------------------------------------------------------
@@ -223,6 +239,34 @@ def disambiguate_text_endpoint(request: DisambiguateRequest):
         "total_abbreviations": len(results),
         "abbreviations": results,
     }
+
+
+@app.post("/api/bilingual-rewrite", summary="Constrained Bilingual Rewriter (Stage 2)")
+def bilingual_rewrite_endpoint(request: BilingualRewriteRequest):
+    """
+    Stage 2 Constrained Bilingual Rewriter:
+    - Step A: Atomic Structured Clinical Fact Extraction (medications, warnings, restrictions, follow-ups, negations)
+    - Step B: Constrained Bilingual Rewriting (5th-grade English + Hindi/Bengali with dual transliteration)
+    - Captures token log-probabilities and fact coverage ratios.
+    """
+    text = request.discharge_text.strip()
+    if not text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Discharge text cannot be empty.",
+        )
+
+    try:
+        result = rewrite_bilingual_discharge_summary(
+            discharge_text=text,
+            target_language=request.target_language,
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Bilingual rewriting error: {str(e)}",
+        )
 
 
 if __name__ == "__main__":

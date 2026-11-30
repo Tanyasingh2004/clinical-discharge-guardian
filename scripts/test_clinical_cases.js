@@ -7,6 +7,9 @@ const {
   extractClinicalEntities,
   evaluateInteractions,
   translateToPlainLanguage,
+  resolveClinicalAbbreviations,
+  extractStructuredClinicalFacts,
+  rewriteBilingualCarePlan,
   clinicalSamples,
   ddiDatabase
 } = require('../lib/clinical-engine.js');
@@ -69,6 +72,29 @@ const ext3 = extractClinicalEntities(case3.doctor_raw_text);
 const eval3 = evaluateInteractions(ext3.medications, ext3.conditions, ext3.allergies);
 assert(eval3.alerts.some(a => a.id === 'DDI-021'), "Accurately flagged Propranolol in Asthma (Status Asthmaticus Risk).");
 assert(eval3.alerts.some(a => a.id === 'DDI-016'), "Accurately flagged Ciprofloxacin + Prednisone (Tendon Rupture Risk).");
+
+// 6. Test Stage 1: MeDAL Clinical Abbreviation Disambiguation
+console.log("\n--- Testing Stage 1: MeDAL Abbreviation Disambiguation ---");
+const abbrList = resolveClinicalAbbreviations(case1.doctor_raw_text);
+assert(abbrList.length >= 5, `Disambiguated ${abbrList.length} medical abbreviations in Case 1.`);
+assert(abbrList.some(a => a.abbr === 'STEMI' && a.expanded_term.includes('Myocardial Infarction')), "Resolved STEMI to Myocardial Infarction.");
+assert(abbrList.some(a => a.abbr === 'PO' && a.expanded_term.includes('By Mouth')), "Resolved PO to By Mouth.");
+
+// 7. Test Stage 2: Constrained Bilingual Rewriter (Hindi & Bengali)
+console.log("\n--- Testing Stage 2: Constrained Bilingual Rewriter ---");
+const facts = extractStructuredClinicalFacts(case1.doctor_raw_text);
+assert(facts.medications.length >= 5, `Extracted ${facts.medications.length} structured clinical medications.`);
+assert(facts.warnings_red_flags.length >= 3, "Extracted emergency warning red flags.");
+assert(facts.negations_and_contraindications.length >= 2, "Extracted strict negations & contraindications.");
+
+const hindiPlan = rewriteBilingualCarePlan(case1.doctor_raw_text, "Hindi");
+assert(hindiPlan.simple_indian_language.language === "Hindi", "Generated Hindi (Devanagari) care plan.");
+assert(hindiPlan.simple_indian_language.medicines.some(m => m.includes("वारफेरिन") || m.includes("Warfarin")), "Preserved dual transliteration for Warfarin in Hindi.");
+assert(hindiPlan.generation_metrics.overall_generation_confidence >= 0.80, `Maintained high generation confidence (${hindiPlan.generation_metrics.overall_generation_confidence}).`);
+
+const bengaliPlan = rewriteBilingualCarePlan(case1.doctor_raw_text, "Bengali");
+assert(bengaliPlan.simple_indian_language.language === "Bengali", "Generated Bengali script care plan.");
+assert(bengaliPlan.simple_indian_language.medicines.some(m => m.includes("ওয়ারফারিন") || m.includes("Warfarin")), "Preserved dual transliteration for Warfarin in Bengali.");
 
 console.log("\n------------------------------------------------------------------");
 console.log(`Summary: ${passed}/${total} assertions passed (${Math.round((passed/total)*100)}% Success Rate).`);
