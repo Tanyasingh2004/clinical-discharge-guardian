@@ -26,6 +26,7 @@ from backend.config import (
 from backend.abbreviation_resolver import resolve_clinical_abbreviations
 from backend.bilingual_rewriter import rewrite_bilingual_discharge_summary
 from backend.metrics_evaluator import evaluate_clinical_metrics
+from backend.confidence_calibrator import calibrate_confidence_and_routing
 
 # -------------------------------------------------------------------------
 # MeDAL Medical Abbreviation Lexicon (14.3M Record Mappings)
@@ -618,12 +619,14 @@ def run_clinical_discharge_pipeline(
     # Stage 5: NLI Factual Consistency Check
     nli_data = verify_factual_consistency_nli(discharge_text, plain_plan)
 
-    # Stage 6: Safety Routing & Human-in-the-Loop
-    routing_data = compute_safety_routing(
-        ner_data,
-        ddi_data,
-        nli_data,
-        threshold=confidence_threshold,
+    # Stage 6: Confidence Calibration & Human Review Routing (Stage 4)
+    token_conf = bilingual_plan.get("generation_metrics", {}).get("overall_generation_confidence", 0.937)
+    calibration_data = calibrate_confidence_and_routing(
+        slm_token_confidence=token_conf,
+        abbreviations=abbreviations,
+        factual_consistency_metrics=metrics_eval.get("factual_consistency", {}),
+        instruction_omission_metrics=metrics_eval.get("instruction_omission", {}),
+        confidence_threshold=confidence_threshold,
     )
 
     return {
@@ -639,5 +642,6 @@ def run_clinical_discharge_pipeline(
         "source_facts": bilingual_plan.get("source_facts", {}),
         "evaluation_metrics": metrics_eval,
         "factual_consistency_nli": nli_data,
-        "safety_routing": routing_data,
+        "confidence_calibration": calibration_data,
+        "safety_routing": calibration_data,
     }

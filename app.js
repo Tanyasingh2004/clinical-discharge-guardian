@@ -11,6 +11,8 @@ const state = {
   isSpeaking: false,
   speechRate: 1.0,
   targetLanguage: 'Hindi',
+  confidenceThreshold: 0.80,
+  clinicianVerified: false,
   activeTab: 'view-text',
   activeResultTab: 'tab-alerts',
   recognition: null,
@@ -120,6 +122,39 @@ const elements = {
   metricOmittedContainer: document.getElementById('metric-omitted-container'),
   metricOmittedList: document.getElementById('metric-omitted-list'),
 
+  // Stage 4 Confidence & Safety Gate + Clinician Reviewer Modal
+  confidenceReviewGate: document.getElementById('confidence-review-gate'),
+  gateStatusBadge: document.getElementById('gate-status-badge'),
+  gateStatusText: document.getElementById('gate-status-text'),
+  gateOverallConfidence: document.getElementById('gate-overall-confidence'),
+  gateConfidenceTier: document.getElementById('gate-confidence-tier'),
+  confidenceThresholdSlider: document.getElementById('confidence-threshold-slider'),
+  thresholdValDisplay: document.getElementById('threshold-val-display'),
+  compTokenVal: document.getElementById('comp-token-val'),
+  compTokenFill: document.getElementById('comp-token-fill'),
+  compAbbrVal: document.getElementById('comp-abbr-val'),
+  compAbbrFill: document.getElementById('comp-abbr-fill'),
+  compNliVal: document.getElementById('comp-nli-val'),
+  compNliFill: document.getElementById('comp-nli-fill'),
+  compCompleteVal: document.getElementById('comp-complete-val'),
+  compCompleteFill: document.getElementById('comp-complete-fill'),
+  gateEscalationBanner: document.getElementById('gate-escalation-banner'),
+  escalationReasonsList: document.getElementById('escalation-reasons-list'),
+  btnOpenReviewerModal: document.getElementById('btn-open-reviewer-modal'),
+  carePlanLockWrapper: document.getElementById('care-plan-lock-wrapper'),
+  carePlanSafetyOverlay: document.getElementById('care-plan-safety-overlay'),
+  safetyOverlayReason: document.getElementById('safety-overlay-reason'),
+  btnOverlayOpenReviewer: document.getElementById('btn-overlay-open-reviewer'),
+  clinicianReviewerModal: document.getElementById('clinician-reviewer-modal'),
+  btnCloseReviewerModal: document.getElementById('btn-close-reviewer-modal'),
+  btnCancelReviewerModal: document.getElementById('btn-cancel-reviewer-modal'),
+  btnSignOffCarePlan: document.getElementById('btn-sign-off-care-plan'),
+  reviewerModalReasonsList: document.getElementById('reviewer-modal-reasons-list'),
+  reviewerSourceReadonly: document.getElementById('reviewer-source-readonly'),
+  reviewerEnglishEditor: document.getElementById('reviewer-english-editor'),
+  reviewerIndianEditor: document.getElementById('reviewer-indian-editor'),
+  reviewerIndianLangName: document.getElementById('reviewer-indian-lang-name'),
+
   // Chatbot
   chatMessages: document.getElementById('chat-messages'),
   chatUserInput: document.getElementById('chat-user-input'),
@@ -132,6 +167,7 @@ const elements = {
 document.addEventListener('DOMContentLoaded', async () => {
   setupAccessibility();
   setupLanguageToggle();
+  setupConfidenceGateAndReviewer();
   setupSpeechRecognition();
   setupModalityTabs();
   setupOCR();
@@ -721,6 +757,7 @@ async function runAnalysis() {
   const payload = {
     text: text,
     target_language: state.targetLanguage || 'Hindi',
+    confidence_threshold: state.confidenceThreshold,
     patient: {
       name: elements.patientName.value.trim(),
       age: parseInt(elements.patientAge.value) || 65,
@@ -740,6 +777,7 @@ async function runAnalysis() {
     });
 
     const data = await res.json();
+    state.clinicianVerified = false;
     state.currentAnalysis = data;
     renderResults(data);
 
@@ -796,7 +834,10 @@ function renderResults(data) {
   // 5. Render Stage 3 Live Clinical Evaluation Metrics Scorecard
   renderEvaluationMetrics(data);
 
-  // 6. Render Stage 1 Resolved Abbreviations Panel
+  // 6. Render Stage 4 Confidence & Safety Gate
+  renderConfidenceGate(data);
+
+  // 7. Render Stage 1 Resolved Abbreviations Panel
   const abbrs = data.resolved_abbreviations || clientSideDisambiguate(elements.clinicalTextarea.value);
   renderResolvedAbbreviations(elements.clinicalTextarea.value, abbrs);
 }
@@ -1673,4 +1714,296 @@ function renderResolvedAbbreviations(rawText, abbrList) {
     });
     elements.abbrTableBody.appendChild(tr);
   });
+}
+
+/* ==========================================================================
+   Stage 4: Confidence & Safety Gate + Clinician Reviewer Mode
+   ========================================================================== */
+function setupConfidenceGateAndReviewer() {
+  if (elements.confidenceThresholdSlider) {
+    elements.confidenceThresholdSlider.addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10) || 80;
+      state.confidenceThreshold = pct / 100;
+      if (elements.thresholdValDisplay) {
+        elements.thresholdValDisplay.textContent = `${pct}%`;
+      }
+      if (state.currentAnalysis) {
+        state.clinicianVerified = false;
+        const recomputed = computeConfidenceCalibrationClientSide(state.currentAnalysis, state.confidenceThreshold);
+        state.currentAnalysis.confidence_calibration = recomputed;
+        state.currentAnalysis.safety_routing = recomputed;
+        renderConfidenceGate(state.currentAnalysis);
+      }
+    });
+  }
+
+  if (elements.btnOpenReviewerModal) {
+    elements.btnOpenReviewerModal.addEventListener('click', openClinicianReviewerModal);
+  }
+  if (elements.btnOverlayOpenReviewer) {
+    elements.btnOverlayOpenReviewer.addEventListener('click', openClinicianReviewerModal);
+  }
+  if (elements.btnCloseReviewerModal) {
+    elements.btnCloseReviewerModal.addEventListener('click', closeClinicianReviewerModal);
+  }
+  if (elements.btnCancelReviewerModal) {
+    elements.btnCancelReviewerModal.addEventListener('click', closeClinicianReviewerModal);
+  }
+  if (elements.clinicianReviewerModal) {
+    elements.clinicianReviewerModal.addEventListener('click', (e) => {
+      if (e.target === elements.clinicianReviewerModal) {
+        closeClinicianReviewerModal();
+      }
+    });
+  }
+  if (elements.btnSignOffCarePlan) {
+    elements.btnSignOffCarePlan.addEventListener('click', signOffVerifiedCarePlan);
+  }
+}
+
+function computeConfidenceCalibrationClientSide(data, threshold) {
+  const bilingual = data.bilingual_care_plan || {};
+  const genMetrics = bilingual.generation_metrics || {};
+  const tokenScore = Math.max(0.0, Math.min(1.0, parseFloat(genMetrics.overall_generation_confidence || 0.937)));
+
+  const abbrs = data.resolved_abbreviations || [];
+  let abbrScore = 1.0;
+  let lowestAbbr = null;
+  if (abbrs.length > 0) {
+    const confs = abbrs.map(a => parseFloat(a.disambiguation_confidence || 0.85));
+    let minConf = 1.0;
+    confs.forEach((c, i) => {
+      if (c < minConf) {
+        minConf = c;
+        lowestAbbr = abbrs[i];
+      }
+    });
+    const meanConf = confs.reduce((a, b) => a + b, 0) / confs.length;
+    abbrScore = Math.round((0.60 * meanConf + 0.40 * minConf) * 1000) / 1000;
+  }
+
+  const evalMetrics = data.evaluation_metrics || {};
+  const fc = evalMetrics.factual_consistency || {};
+  const om = evalMetrics.instruction_omission || {};
+
+  const flagged = fc.flagged_sentences || [];
+  let factualScore = parseFloat(fc.score !== undefined ? fc.score : 0.985);
+  if (flagged.length > 0) {
+    factualScore = Math.max(0.20, factualScore - (flagged.length * 0.15));
+  }
+
+  const omissionRate = parseFloat(om.omission_rate !== undefined ? om.omission_rate : 0.0);
+  const coverageRatio = parseFloat(om.fact_coverage_ratio !== undefined ? om.fact_coverage_ratio : 1.0);
+  const completenessScore = Math.max(0.0, Math.min(1.0, coverageRatio));
+  const omittedItems = om.omitted_items || [];
+
+  const rawConf = (0.30 * tokenScore) + (0.25 * abbrScore) + (0.25 * factualScore) + (0.20 * completenessScore);
+  const hardCapApplied = omittedItems.length > 0 || omissionRate > 0.0;
+  const overallConfidence = hardCapApplied
+    ? Math.round(Math.min(rawConf, 0.65) * 1000) / 1000
+    : Math.round(Math.max(0.0, Math.min(1.0, rawConf)) * 1000) / 1000;
+
+  const escalationReasons = [];
+  if (tokenScore < 0.80) {
+    escalationReasons.push(`SLM token generation certainty is low (${Math.round(tokenScore * 1000) / 10}%).`);
+  }
+  if (lowestAbbr && lowestAbbr.disambiguation_confidence < 0.75) {
+    escalationReasons.push(`Ambiguous abbreviation '${lowestAbbr.abbr}' had low context certainty (${Math.round(lowestAbbr.disambiguation_confidence * 100)}%).`);
+  }
+  if (flagged.length > 0) {
+    escalationReasons.push(`${flagged.length} sentence(s) failed NLI factual grounding verification.`);
+  }
+  if (hardCapApplied) {
+    escalationReasons.push('Critical clinical instruction(s) omitted from simplified output. Confidence hard-capped at 65.0%.');
+  }
+
+  const requiresHumanReview = (overallConfidence < threshold) || hardCapApplied || flagged.length > 0;
+  if (requiresHumanReview && escalationReasons.length === 0) {
+    escalationReasons.push(`Calibrated confidence (${Math.round(overallConfidence * 1000) / 10}%) is below the ${Math.round(threshold * 100)}% safety review threshold.`);
+  }
+
+  return {
+    status: requiresHumanReview ? 'ESCALATED_HUMAN_REVIEW' : 'VERIFIED_HIGH_CONFIDENCE',
+    overall_confidence: overallConfidence,
+    overall_percentage: Math.round(overallConfidence * 1000) / 10,
+    confidence_threshold: threshold,
+    threshold_percentage: Math.round(threshold * 100),
+    requires_human_review: requiresHumanReview,
+    hard_cap_applied: hardCapApplied,
+    escalation_reasons: escalationReasons,
+    component_scores: {
+      token_certainty: Math.round(tokenScore * 1000) / 1000,
+      abbreviation_certainty: Math.round(abbrScore * 1000) / 1000,
+      factual_consistency: Math.round(factualScore * 1000) / 1000,
+      fact_completeness: Math.round(completenessScore * 1000) / 1000
+    },
+    component_percentages: {
+      token_certainty: Math.round(tokenScore * 1000) / 10,
+      abbreviation_certainty: Math.round(abbrScore * 1000) / 10,
+      factual_consistency: Math.round(factualScore * 1000) / 10,
+      fact_completeness: Math.round(completenessScore * 1000) / 10
+    }
+  };
+}
+
+function renderConfidenceGate(data) {
+  const calib = data.confidence_calibration || computeConfidenceCalibrationClientSide(data, state.confidenceThreshold);
+  const compPct = calib.component_percentages || {};
+  const tokenPct = compPct.token_certainty !== undefined ? compPct.token_certainty : 93.7;
+  const abbrPct = compPct.abbreviation_certainty !== undefined ? compPct.abbreviation_certainty : 98.0;
+  const nliPct = compPct.factual_consistency !== undefined ? compPct.factual_consistency : 98.5;
+  const completePct = compPct.fact_completeness !== undefined ? compPct.fact_completeness : 100.0;
+  const overallPct = calib.overall_percentage !== undefined ? calib.overall_percentage : 96.4;
+
+  if (elements.gateOverallConfidence) {
+    elements.gateOverallConfidence.textContent = `${overallPct}%`;
+    elements.gateOverallConfidence.classList.toggle('is-low', Boolean(calib.requires_human_review && !state.clinicianVerified));
+  }
+  if (elements.gateConfidenceTier) {
+    if (state.clinicianVerified) {
+      elements.gateConfidenceTier.textContent = 'Clinician Approved';
+    } else if (calib.requires_human_review) {
+      elements.gateConfidenceTier.textContent = calib.hard_cap_applied ? 'Hard-Capped (Omission)' : 'Below Safety Gate';
+    } else {
+      elements.gateConfidenceTier.textContent = 'High Certainty';
+    }
+  }
+
+  if (elements.compTokenVal) elements.compTokenVal.textContent = `${tokenPct}%`;
+  if (elements.compTokenFill) elements.compTokenFill.style.width = `${Math.min(100, tokenPct)}%`;
+  if (elements.compAbbrVal) elements.compAbbrVal.textContent = `${abbrPct}%`;
+  if (elements.compAbbrFill) elements.compAbbrFill.style.width = `${Math.min(100, abbrPct)}%`;
+  if (elements.compNliVal) elements.compNliVal.textContent = `${nliPct}%`;
+  if (elements.compNliFill) elements.compNliFill.style.width = `${Math.min(100, nliPct)}%`;
+  if (elements.compCompleteVal) elements.compCompleteVal.textContent = `${completePct}%`;
+  if (elements.compCompleteFill) elements.compCompleteFill.style.width = `${Math.min(100, completePct)}%`;
+
+  const escalated = Boolean(calib.requires_human_review && !state.clinicianVerified);
+
+  if (elements.confidenceReviewGate) {
+    elements.confidenceReviewGate.classList.toggle('is-escalated', escalated);
+    elements.confidenceReviewGate.classList.toggle('is-clinician-verified', state.clinicianVerified);
+  }
+
+  if (elements.gateStatusBadge && elements.gateStatusText) {
+    if (state.clinicianVerified) {
+      elements.gateStatusBadge.className = 'gate-status-badge status-verified';
+      elements.gateStatusText.textContent = '✅ CLINICIAN VERIFIED & SIGNED OFF';
+    } else if (escalated) {
+      elements.gateStatusBadge.className = 'gate-status-badge status-escalated';
+      elements.gateStatusText.textContent = '⚠️ ESCALATED FOR HUMAN REVIEW';
+    } else {
+      elements.gateStatusBadge.className = 'gate-status-badge status-verified';
+      elements.gateStatusText.textContent = '✅ VERIFIED HIGH-CONFIDENCE OUTPUT';
+    }
+  }
+
+  // Escalation Alert Banner & Reasons
+  if (elements.gateEscalationBanner && elements.escalationReasonsList) {
+    elements.gateEscalationBanner.hidden = !escalated;
+    const reasons = calib.escalation_reasons || [];
+    elements.escalationReasonsList.innerHTML = reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('') || '<li>Confidence below configured review threshold.</li>';
+  }
+
+  // Safety Lock Blur on Patient Care Plan Cards
+  if (elements.carePlanLockWrapper && elements.carePlanSafetyOverlay) {
+    elements.carePlanLockWrapper.classList.toggle('is-locked-blur', escalated);
+    elements.carePlanSafetyOverlay.hidden = !escalated;
+    if (elements.safetyOverlayReason && calib.escalation_reasons && calib.escalation_reasons.length > 0) {
+      elements.safetyOverlayReason.textContent = calib.escalation_reasons[0];
+    }
+  }
+}
+
+function formatPlanForEditor(planObj) {
+  if (!planObj) return '';
+  const lines = [];
+  if (planObj.summary) lines.push(planObj.summary, '');
+  if (planObj.medicines && planObj.medicines.length) {
+    lines.push('MEDICINES:');
+    planObj.medicines.forEach(m => lines.push(`- ${m.replace(/\*\*/g, '')}`));
+    lines.push('');
+  }
+  if (planObj.what_to_avoid && planObj.what_to_avoid.length) {
+    lines.push('WHAT TO AVOID:');
+    planObj.what_to_avoid.forEach(a => lines.push(`- ${a.replace(/\*\*/g, '')}`));
+    lines.push('');
+  }
+  if (planObj.warning_signs && planObj.warning_signs.length) {
+    lines.push('WARNING SIGNS:');
+    planObj.warning_signs.forEach(w => lines.push(`- ${w.replace(/\*\*/g, '')}`));
+    lines.push('');
+  }
+  if (planObj.follow_up && planObj.follow_up.length) {
+    lines.push('FOLLOW-UP:');
+    planObj.follow_up.forEach(f => lines.push(`- ${f.replace(/\*\*/g, '')}`));
+  }
+  return lines.join('\n').trim();
+}
+
+function openClinicianReviewerModal() {
+  if (!elements.clinicianReviewerModal || !state.currentAnalysis) return;
+  const calib = state.currentAnalysis.confidence_calibration || {};
+  const bilingual = state.currentAnalysis.bilingual_care_plan || clientSideBilingualRewrite(elements.clinicalTextarea.value, state.targetLanguage);
+
+  if (elements.reviewerSourceReadonly) {
+    elements.reviewerSourceReadonly.value = elements.clinicalTextarea.value.trim();
+  }
+  if (elements.reviewerEnglishEditor) {
+    elements.reviewerEnglishEditor.value = formatPlanForEditor(bilingual.simple_english);
+  }
+  if (elements.reviewerIndianEditor) {
+    elements.reviewerIndianEditor.value = formatPlanForEditor(bilingual.simple_indian_language);
+  }
+  if (elements.reviewerIndianLangName) {
+    elements.reviewerIndianLangName.textContent = state.targetLanguage === 'Bengali' ? 'Simple Bengali' : 'Simple Hindi';
+  }
+  if (elements.reviewerModalReasonsList) {
+    const reasons = calib.escalation_reasons || ['Manual clinician inspection initiated.'];
+    elements.reviewerModalReasonsList.innerHTML = reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+  }
+
+  elements.clinicianReviewerModal.hidden = false;
+  if (elements.reviewerEnglishEditor) {
+    elements.reviewerEnglishEditor.focus();
+  }
+}
+
+function closeClinicianReviewerModal() {
+  if (elements.clinicianReviewerModal) {
+    elements.clinicianReviewerModal.hidden = true;
+  }
+}
+
+function signOffVerifiedCarePlan() {
+  const editedEnglish = elements.reviewerEnglishEditor ? elements.reviewerEnglishEditor.value.trim() : '';
+  const editedIndian = elements.reviewerIndianEditor ? elements.reviewerIndianEditor.value.trim() : '';
+  const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (editedEnglish && elements.englishPlanContent) {
+    const lines = editedEnglish.split('\n').filter(Boolean);
+    elements.englishPlanContent.innerHTML = `
+      <div class="care-plan-summary-box" style="border-left-color: #10b981;">
+        ✅ <strong>Clinician Verified (${timestamp}):</strong> Approved for patient release.
+      </div>
+      <ul class="care-plan-list">${lines.map(l => `<li>${escapeHtml(l.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>
+    `;
+  }
+
+  if (editedIndian && elements.indianPlanContent) {
+    const lines = editedIndian.split('\n').filter(Boolean);
+    elements.indianPlanContent.innerHTML = `
+      <div class="care-plan-summary-box" style="border-left-color: #10b981;">
+        ✅ <strong>Clinician Verified (${timestamp}):</strong> Approved translation.
+      </div>
+      <ul class="care-plan-list">${lines.map(l => `<li>${escapeHtml(l.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>
+    `;
+  }
+
+  state.clinicianVerified = true;
+  if (state.currentAnalysis) {
+    renderConfidenceGate(state.currentAnalysis);
+  }
+  closeClinicianReviewerModal();
+  announceToScreenReader('Care plan approved and released by clinician reviewer.');
 }

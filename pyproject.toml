@@ -1,9 +1,0 @@
-[tool.vercel]
-entrypoint = "index.py"
-
-[project]
-name = "clinical-discharge-guardian"
-version = "2.4.0"
-description = "Multimodal Clinical Discharge & Drug Interaction Guardian"
-readme = "README.md"
-requires-python = ">=3.9"

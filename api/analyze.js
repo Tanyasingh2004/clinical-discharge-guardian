@@ -5,7 +5,8 @@ const {
   resolveClinicalAbbreviations,
   extractStructuredClinicalFacts,
   rewriteBilingualCarePlan,
-  evaluateClinicalMetrics
+  evaluateClinicalMetrics,
+  calibrateConfidenceAndRouting
 } = require('../lib/clinical-engine.js');
 
 function sendJson(res, statusCode, data) {
@@ -80,12 +81,21 @@ module.exports = async (req, res) => {
     const plainLanguage = translateToPlainLanguage(rawClinicalText, patientInfo);
     const resolvedAbbreviations = resolveClinicalAbbreviations(rawClinicalText);
     const targetLanguage = payload.target_language || 'Hindi';
+    const threshold = parseFloat(payload.confidence_threshold !== undefined ? payload.confidence_threshold : 0.80);
     const bilingualCarePlan = rewriteBilingualCarePlan(rawClinicalText, targetLanguage);
     const evaluationMetrics = evaluateClinicalMetrics(
       rawClinicalText,
       bilingualCarePlan.simple_english,
       bilingualCarePlan.simple_indian_language,
       bilingualCarePlan.source_facts
+    );
+    const tokenConfidence = bilingualCarePlan.generation_metrics ? bilingualCarePlan.generation_metrics.overall_generation_confidence : 0.937;
+    const confidenceCalibration = calibrateConfidenceAndRouting(
+      tokenConfidence,
+      resolvedAbbreviations,
+      evaluationMetrics.factual_consistency,
+      evaluationMetrics.instruction_omission,
+      threshold
     );
 
     const schedule = {
@@ -112,7 +122,9 @@ module.exports = async (req, res) => {
       resolved_abbreviations: resolvedAbbreviations,
       bilingual_care_plan: bilingualCarePlan,
       source_facts: bilingualCarePlan.source_facts,
-      evaluation_metrics: evaluationMetrics
+      evaluation_metrics: evaluationMetrics,
+      confidence_calibration: confidenceCalibration,
+      safety_routing: confidenceCalibration
     });
   } catch (err) {
     return sendJson(res, 400, { error: err.message });

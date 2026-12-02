@@ -506,6 +506,121 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
             </div>
 
             <!-- ==========================================================
+                 STAGE 4: CONFIDENCE & SAFETY GATE (HUMAN REVIEW ROUTING)
+                 ========================================================== -->
+            <div id="confidence-review-gate" class="confidence-review-gate" aria-live="polite">
+              <div class="gate-header">
+                <div class="gate-title-block">
+                  <div class="gate-icon-badge" id="gate-icon-badge" aria-hidden="true">🛡️</div>
+                  <div>
+                    <h3 class="gate-title">Confidence &amp; Safety Gate</h3>
+                    <p class="gate-sub">Calibrated Multi-Factor Certainty: Tokens (30%) • Abbreviations (25%) • NLI (25%) • Completeness (20%)</p>
+                  </div>
+                </div>
+                
+                <!-- Status Badge -->
+                <div class="gate-status-badge status-verified" id="gate-status-badge">
+                  <span class="status-dot"></span>
+                  <span id="gate-status-text">VERIFIED HIGH-CONFIDENCE OUTPUT</span>
+                </div>
+              </div>
+
+              <!-- Overall Gauge & Threshold Slider Row -->
+              <div class="gate-meter-row">
+                <div class="overall-confidence-box">
+                  <span class="conf-box-label">Calibrated Confidence</span>
+                  <div class="conf-score-wrap">
+                    <span class="conf-score-num" id="gate-overall-confidence">97.1%</span>
+                    <span class="conf-score-sub" id="gate-confidence-tier">High Certainty</span>
+                  </div>
+                </div>
+
+                <div class="threshold-slider-box">
+                  <div class="threshold-label-wrap">
+                    <label for="confidence-threshold-slider" class="threshold-label">
+                      <span>⚙️ Review Threshold:</span>
+                      <strong id="threshold-val-display">80%</strong>
+                    </label>
+                    <span class="threshold-hint">(Move slider to simulate human review escalation)</span>
+                  </div>
+                  <input type="range" id="confidence-threshold-slider" class="threshold-slider" min="50" max="99" value="80" step="1" aria-label="Confidence Threshold for Human Escalation">
+                  <div class="threshold-ticks">
+                    <span>50% (Lenient)</span>
+                    <span class="threshold-tick-center">80% (Clinical Baseline)</span>
+                    <span>99% (Strict)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Component Progress Bars -->
+              <div class="gate-components-grid">
+                <!-- Component 1 -->
+                <div class="comp-bar-item">
+                  <div class="comp-bar-top">
+                    <span class="comp-label">🔤 Token Certainty (30%)</span>
+                    <span class="comp-val" id="comp-token-val">93.7%</span>
+                  </div>
+                  <div class="comp-progress-track">
+                    <div class="comp-progress-fill fill-blue" id="comp-token-fill" style="width: 93.7%;"></div>
+                  </div>
+                </div>
+
+                <!-- Component 2 -->
+                <div class="comp-bar-item">
+                  <div class="comp-bar-top">
+                    <span class="comp-label">🏷️ Abbreviation Certainty (25%)</span>
+                    <span class="comp-val" id="comp-abbr-val">98.0%</span>
+                  </div>
+                  <div class="comp-progress-track">
+                    <div class="comp-progress-fill fill-emerald" id="comp-abbr-fill" style="width: 98.0%;"></div>
+                  </div>
+                </div>
+
+                <!-- Component 3 -->
+                <div class="comp-bar-item">
+                  <div class="comp-bar-top">
+                    <span class="comp-label">🛡️ NLI Entailment (25%)</span>
+                    <span class="comp-val" id="comp-nli-val">98.5%</span>
+                  </div>
+                  <div class="comp-progress-track">
+                    <div class="comp-progress-fill fill-cyan" id="comp-nli-fill" style="width: 98.5%;"></div>
+                  </div>
+                </div>
+
+                <!-- Component 4 -->
+                <div class="comp-bar-item">
+                  <div class="comp-bar-top">
+                    <span class="comp-label">📋 Fact Completeness (20%)</span>
+                    <span class="comp-val" id="comp-complete-val">100%</span>
+                  </div>
+                  <div class="comp-progress-track">
+                    <div class="comp-progress-fill fill-purple" id="comp-complete-fill" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Human Review Escalation Alert Banner (Shown when requires_human_review === true) -->
+              <div class="gate-escalation-banner" id="gate-escalation-banner" hidden>
+                <div class="escalation-alert-header">
+                  <span class="escalation-icon" aria-hidden="true">🚨</span>
+                  <div>
+                    <h4 class="escalation-title">UNCERTAIN OUTPUT — ROUTED TO HUMAN CLINICIAN REVIEWER</h4>
+                    <p class="escalation-desc">Calibrated confidence fell below the safety threshold or critical clinical facts were omitted. Direct patient release is safety-locked.</p>
+                  </div>
+                </div>
+                <div class="escalation-reasons-block">
+                  <span class="reasons-heading">Specific Escalation Trigger(s):</span>
+                  <ul class="escalation-reasons-list" id="escalation-reasons-list"></ul>
+                </div>
+                <div class="escalation-actions-row">
+                  <button type="button" class="btn-reviewer-mode" id="btn-open-reviewer-modal">
+                    <span aria-hidden="true">🩺</span> Clinician Reviewer Mode: Inspect &amp; Approve / Edit
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==========================================================
                  STAGE 3: LIVE CLINICAL EVALUATION METRICS SCORECARD
                  ========================================================== -->
             <div id="evaluation-metrics-bar" class="evaluation-metrics-bar" aria-label="Clinical NLP Evaluation Metrics Scorecard">
@@ -628,37 +743,53 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
                 </div>
               </details>
 
-              <!-- Side-by-Side Bilingual Care Plan Cards -->
-              <div class="bilingual-cards-grid" id="bilingual-care-plan-cards">
-                <!-- English Card -->
-                <div class="care-plan-card english-card">
-                  <div class="care-plan-header">
-                    <div class="care-plan-title-block">
-                      <span class="care-plan-lang-badge">English • 5th Grade Level</span>
-                      <h4 class="care-plan-title">Simple English Instructions</h4>
-                    </div>
-                    <button id="btn-read-english-plan" class="btn-voice-inline" type="button" title="Read English instructions aloud">
-                      <span aria-hidden="true">🔊</span> Listen (English)
+              <!-- Side-by-Side Bilingual Care Plan Cards (Wrapped for Stage 4 Safety Blur Lock) -->
+              <div class="care-plan-lock-wrapper" id="care-plan-lock-wrapper">
+                <!-- Safety Overlay (Shown when requires_human_review === true until signed off) -->
+                <div class="care-plan-safety-overlay" id="care-plan-safety-overlay" hidden>
+                  <div class="safety-overlay-card">
+                    <div class="safety-overlay-icon" aria-hidden="true">🔒</div>
+                    <h4 class="safety-overlay-title">Patient Instructions Held for Clinician Verification</h4>
+                    <p class="safety-overlay-desc" id="safety-overlay-reason">
+                      Calibrated confidence is below the active safety threshold or critical clinical facts require human sign-off before patient release.
+                    </p>
+                    <button type="button" class="btn-reviewer-mode btn-overlay-reviewer" id="btn-overlay-open-reviewer">
+                      <span aria-hidden="true">🩺</span> Clinician Reviewer Mode: Inspect &amp; Approve / Edit
                     </button>
-                  </div>
-                  <div id="english-plan-content" class="care-plan-content">
-                    <!-- Populated dynamically -->
                   </div>
                 </div>
 
-                <!-- Indian Language Card (Hindi / Bengali) -->
-                <div class="care-plan-card indian-card">
-                  <div class="care-plan-header">
-                    <div class="care-plan-title-block">
-                      <span class="care-plan-lang-badge" id="indian-plan-lang-badge">Hindi (हिन्दी) • Devanagari</span>
-                      <h4 class="care-plan-title" id="indian-plan-title">Simple Hindi Instructions</h4>
+                <div class="bilingual-cards-grid" id="bilingual-care-plan-cards">
+                  <!-- English Card -->
+                  <div class="care-plan-card english-card">
+                    <div class="care-plan-header">
+                      <div class="care-plan-title-block">
+                        <span class="care-plan-lang-badge">English • 5th Grade Level</span>
+                        <h4 class="care-plan-title">Simple English Instructions</h4>
+                      </div>
+                      <button id="btn-read-english-plan" class="btn-voice-inline" type="button" title="Read English instructions aloud">
+                        <span aria-hidden="true">🔊</span> Listen (English)
+                      </button>
                     </div>
-                    <button id="btn-read-indian-plan" class="btn-voice-inline" type="button" title="Read Indian language instructions aloud">
-                      <span aria-hidden="true">🔊</span> Listen (<span id="indian-voice-lang-label">हिन्दी</span>)
-                    </button>
+                    <div id="english-plan-content" class="care-plan-content">
+                      <!-- Populated dynamically -->
+                    </div>
                   </div>
-                  <div id="indian-plan-content" class="care-plan-content">
-                    <!-- Populated dynamically -->
+
+                  <!-- Indian Language Card (Hindi / Bengali) -->
+                  <div class="care-plan-card indian-card">
+                    <div class="care-plan-header">
+                      <div class="care-plan-title-block">
+                        <span class="care-plan-lang-badge" id="indian-plan-lang-badge">Hindi (हिन्दी) • Devanagari</span>
+                        <h4 class="care-plan-title" id="indian-plan-title">Simple Hindi Instructions</h4>
+                      </div>
+                      <button id="btn-read-indian-plan" class="btn-voice-inline" type="button" title="Read Indian language instructions aloud">
+                        <span aria-hidden="true">🔊</span> Listen (<span id="indian-voice-lang-label">हिन्दी</span>)
+                      </button>
+                    </div>
+                    <div id="indian-plan-content" class="care-plan-content">
+                      <!-- Populated dynamically -->
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1296,6 +1427,58 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
       </div>
     </div>
   </footer>
+
+  <!-- ==========================================================================
+       STAGE 4: CLINICIAN REVIEWER MODE INSPECTION & DIFF MODAL
+       ========================================================================== -->
+  <div class="clinician-modal-backdrop" id="clinician-reviewer-modal" role="dialog" aria-modal="true" aria-labelledby="clinician-modal-title" hidden>
+    <div class="clinician-modal-window">
+      <div class="clinician-modal-header">
+        <div class="clinician-modal-title-wrap">
+          <span class="clinician-modal-icon" aria-hidden="true">🩺</span>
+          <div>
+            <h3 id="clinician-modal-title">Clinician Reviewer Mode — Safety Verification &amp; Edit</h3>
+            <p class="clinician-modal-sub">Compare raw clinical source against simplified bilingual instructions. Edit any flagged dosage, frequency, or warning before releasing to patient.</p>
+          </div>
+        </div>
+        <button type="button" class="clinician-modal-close" id="btn-close-reviewer-modal" aria-label="Close Clinician Reviewer Modal">✕</button>
+      </div>
+
+      <div class="clinician-modal-alerts" id="reviewer-modal-reasons-box">
+        <strong>Escalation Triggers:</strong>
+        <ul id="reviewer-modal-reasons-list"></ul>
+      </div>
+
+      <div class="clinician-diff-grid">
+        <div class="diff-col">
+          <label class="diff-col-label" for="reviewer-source-readonly">📄 Original Discharge Summary (Source Truth)</label>
+          <textarea id="reviewer-source-readonly" class="diff-textarea readonly" rows="12" readonly></textarea>
+        </div>
+
+        <div class="diff-col">
+          <label class="diff-col-label" for="reviewer-english-editor">✏️ Simple English Care Plan (Editable)</label>
+          <textarea id="reviewer-english-editor" class="diff-textarea editable" rows="12"></textarea>
+        </div>
+
+        <div class="diff-col">
+          <label class="diff-col-label" for="reviewer-indian-editor">🌐 <span id="reviewer-indian-lang-name">Simple Hindi</span> Translation (Editable)</label>
+          <textarea id="reviewer-indian-editor" class="diff-textarea editable" rows="12"></textarea>
+        </div>
+      </div>
+
+      <div class="clinician-modal-footer">
+        <div class="reviewer-signoff-note">
+          Signing off records an audited verification timestamp, removes the safety lock, and releases the plan for patient voice playback &amp; QR passport export.
+        </div>
+        <div class="clinician-modal-actions">
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-reviewer-modal">Cancel</button>
+          <button type="button" class="btn-sign-off" id="btn-sign-off-care-plan">
+            <span aria-hidden="true">✅</span> Sign Off &amp; Release Verified Care Plan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

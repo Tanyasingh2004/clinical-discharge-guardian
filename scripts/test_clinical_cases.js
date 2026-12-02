@@ -11,6 +11,7 @@ const {
   extractStructuredClinicalFacts,
   rewriteBilingualCarePlan,
   evaluateClinicalMetrics,
+  calibrateConfidenceAndRouting,
   clinicalSamples,
   ddiDatabase
 } = require('../lib/clinical-engine.js');
@@ -112,6 +113,26 @@ assert(metrics1.factual_consistency.score >= 0.90, `NLI factual consistency veri
 assert(metrics1.factual_consistency.flagged_count === 0, "Zero hallucinated drug or numerical dosage entities.");
 assert(metrics1.instruction_omission.omission_rate === 0.0, "Zero instruction omissions (100% atomic fact preservation).");
 assert(metrics1.overall_evaluation.all_passed === true, "All Stage 3 safety & accessibility benchmarks PASSED.");
+
+// 9. Test Stage 4: Confidence Calibrator & Safety Gate
+console.log("\n--- Testing Stage 4: Confidence Calibrator & Safety Gate ---");
+const calib1 = calibrateConfidenceAndRouting(
+  hindiPlan.generation_metrics.overall_generation_confidence,
+  abbrList,
+  metrics1.factual_consistency,
+  metrics1.instruction_omission,
+  0.80
+);
+assert(calib1.overall_confidence >= 0.85, `Overall calibrated confidence achieved ${calib1.overall_percentage}% (≥ 85%).`);
+assert(calib1.requires_human_review === false, "High confidence output verified (No escalation needed).");
+assert(calib1.hard_cap_applied === false, "Zero omissions (No hard cap triggered).");
+
+// Test Hard Cap Trigger on Omission
+const mockOmission = { omission_rate: 7.1, fact_coverage_ratio: 0.929, omitted_items: [{ item: "Warfarin 5mg" }] };
+const calibOmit = calibrateConfidenceAndRouting(0.95, abbrList, metrics1.factual_consistency, mockOmission, 0.80);
+assert(calibOmit.hard_cap_applied === true, "Hard cap applied when clinical instruction is omitted.");
+assert(calibOmit.overall_confidence <= 0.65, `Confidence hard-capped at ${calibOmit.overall_confidence} (≤ 0.65 ceiling).`);
+assert(calibOmit.requires_human_review === true, "Escalated to human clinician reviewer.");
 
 console.log("\n------------------------------------------------------------------");
 console.log(`Summary: ${passed}/${total} assertions passed (${Math.round((passed/total)*100)}% Success Rate).`);

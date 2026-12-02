@@ -32,6 +32,7 @@ from backend.pipeline import run_clinical_discharge_pipeline
 from backend.abbreviation_resolver import resolve_clinical_abbreviations
 from backend.bilingual_rewriter import rewrite_bilingual_discharge_summary
 from backend.metrics_evaluator import evaluate_clinical_metrics
+from backend.confidence_calibrator import calibrate_confidence_and_routing
 
 
 # -------------------------------------------------------------------------
@@ -156,6 +157,14 @@ class MetricsEvaluationRequest(BaseModel):
     simple_indian_language: Optional[Dict[str, Any]] = Field(default=None, description="Rewritten Indian language instructions")
     source_facts: Optional[Dict[str, Any]] = Field(default=None, description="Extracted atomic clinical facts")
     target_language: Literal["Hindi", "Bengali"] = Field(default="Hindi", description="Target Indian language")
+
+
+class CalibrateConfidenceRequest(BaseModel):
+    slm_token_confidence: float = Field(default=0.937, ge=0.0, le=1.0)
+    abbreviations: List[Dict[str, Any]] = Field(default_factory=list)
+    factual_consistency: Dict[str, Any] = Field(default_factory=dict)
+    instruction_omission: Dict[str, Any] = Field(default_factory=dict)
+    confidence_threshold: float = Field(default=CONFIDENCE_THRESHOLD, ge=0.0, le=1.0)
 
 
 # -------------------------------------------------------------------------
@@ -313,6 +322,29 @@ def evaluate_metrics_endpoint(request: MetricsEvaluationRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error computing clinical metrics: {str(e)}",
+        )
+
+
+@app.post("/api/calibrate-confidence", summary="Confidence Calibrator & Safety Gate (Stage 4)")
+def calibrate_confidence_endpoint(request: CalibrateConfidenceRequest):
+    """
+    Stage 4 Calibrated Confidence & Clinician Escalation:
+    - Weighted combination: SLM tokens (30%), abbreviations (25%), factual consistency (25%), fact completeness (20%)
+    - Hard cap at 0.65 if any medication dose, frequency, or red-flag warning is omitted
+    - Flags outputs requiring human clinician review with exact escalation reasons
+    """
+    try:
+        return calibrate_confidence_and_routing(
+            slm_token_confidence=request.slm_token_confidence,
+            abbreviations=request.abbreviations,
+            factual_consistency_metrics=request.factual_consistency,
+            instruction_omission_metrics=request.instruction_omission,
+            confidence_threshold=request.confidence_threshold,
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error calibrating confidence: {str(e)}",
         )
 
 

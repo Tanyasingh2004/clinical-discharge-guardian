@@ -1,4 +1,9 @@
-# Ignore Python backend and auxiliary scripts in Vercel build
+# Ignore Python backend, auxiliary scripts, and Python cache artifacts in Vercel build
 scripts/*.py
 scripts/requirements.txt
 backend/
+__pycache__/
+*.pyc
+*.py
+pyproject.toml
+requirements.txt
