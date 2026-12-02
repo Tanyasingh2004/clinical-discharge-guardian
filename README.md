@@ -1,123 +1,163 @@
-# 🏥 Multimodal Clinical Discharge & Drug Interaction Guardian (CareGuardian)
+# 🏥 CareGuardian — Open Biomedical SLM & Clinical Discharge Safety Guardian
 
-**Domain:** Healthcare & Universal Accessibility  
+**Live Demo:** [https://clinical-discharge-guardian.vercel.app/](https://clinical-discharge-guardian.vercel.app/)  
+**Domain:** Clinical NLP Safety, Biomedical Small Language Models & Universal Accessibility  
 **License:** MIT  
 **Version:** 2.4.0  
 
-[![Healthcare Accessibility](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AAA-blue)](#universal-accessibility-architecture)
-[![Open Source Models](https://img.shields.io/badge/Open%20Models-Hugging%20Face%20%7C%20NIH%20RxNav-emerald)](#open-source-models--repositories)
-[![Zero Dependency Server](https://img.shields.io/badge/Runtime-Native%20Node.js%20(Zero%20Dep)-purple)](#quick-start)
+> **Research & Clinical NLP Safety Notice:** CareGuardian is a research demonstration using **only open, de-identified, and synthetic data** (MeDAL corpus & HIPAA Safe Harbor synthetic discharge summaries). **Never enter real patient records or Protected Health Information (PHI).** This tool performs assistive simplification only and is **not** an autonomous medical diagnosis or prescribing system.
 
 ---
 
-## 📌 Executive Summary
+## 📌 Overview
 
-Every year, **over 30% of emergency hospital readmissions** and severe adverse drug events (ADEs) occur due to the breakdown in communication during the hospital-to-home discharge transition. Clinical discharge summaries are notoriously dense, abbreviated, and jargon-laden (e.g., *"Pt s/p STEMI, DES to LAD, DC on ASA 81mg QD, Plavix 75mg QD, Warfarin 5mg, Omeprazole 20mg"*).
-
-For elderly patients, visually impaired individuals, ESL speakers, or those with low health literacy, understanding these instructions is daunting. Furthermore, accidental **polypharmacy drug-drug interactions (DDIs)**—such as combining triple blood thinners, statins with grapefruit, or NSAIDs with kidney disease—often go unnoticed until catastrophic bleeding or organ injury occurs.
-
-**CareGuardian** solves this with an AI-powered multimodal guardian system that:
-1. **Ingests clinical notes across multiple modalities:** Raw text, scanned prescription/discharge photos (OCR), or hands-free voice dictation (STT).
-2. **Evaluates safety against open biomedical knowledge graphs:** Detects critical drug-drug, drug-food, and drug-condition interactions using open-source models and NIH NLM databases.
-3. **Translates medical jargon to 5th-Grade Plain Language (CEFR A2/B1):** Empowers patients with high-literacy accessibility.
-4. **Delivers Universal Accessibility (WCAG 2.2 AAA):** Voice read-aloud (TTS with elderly speed control), dyslexia-friendly typography, ultra-high contrast (7:1+ ratio), visual pill timetables, and interactive conversational guidance.
-5. **Generates an Accessible Discharge Passport & Emergency Wallet Card:** One-click printable medical passport and emergency card with instructions for EMS.
+Hospital discharge summaries are dense, abbreviation-heavy, and prone to post-discharge medication misinterpretation—especially for elderly patients, multilingual Indian-language speakers, and individuals with low health literacy. **CareGuardian** combines open Small Language Models (`Qwen/Qwen2.5-3B-Instruct`, `Bio_ClinicalBERT`, `d4data/biomedical-ner-all`, and `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`) with deterministic pharmacological graphs (**NIH NLM RxNav**, **TWOSIDES**, and **MeDAL**) across a verifiable 4-stage clinical safety pipeline—with **zero proprietary LLM APIs** and strict Human-in-the-Loop clinician escalation.
 
 ---
 
-## 🔬 Open-Source Models & Repositories
+## 🏗️ 4-Stage Clinical NLP & Safety Pipeline
 
-In accordance with the open-source mandate, CareGuardian integrates models, datasets, and APIs from prominent open repositories:
+1. **Stage 1 — Hybrid Clinical Abbreviation Resolver ([backend/abbreviation_resolver.py](backend/abbreviation_resolver.py)):**
+   - Designed around the **MeDAL** (14.3M-record Medical Abbreviation Disambiguation) benchmark.
+   - Detects uppercase clinical acronyms, Latin dosing codes (`PO`, `QD`, `BID`, `TID`, `QHS`, `PRN`, `OD`, `OS`), and polysemous short forms (`MS`, `PE`, `SOB`, `ASA`, `DM`, `HTN`, `CKD`, `STEMI`).
+   - Resolves exact sense from local sentence/clause context (e.g., *Mitral Stenosis* vs. *Multiple Sclerosis* vs. *Morphine Sulfate*; *Once Daily* vs. *Right Eye*) with per-token confidence scores and interactive inline badges.
+2. **Stage 2 — Atomic Fact Extraction & Constrained Bilingual Rewriter ([backend/bilingual_rewriter.py](backend/bilingual_rewriter.py)):**
+   - Extracts a structured ground-truth clinical fact checklist (`medications`, `warnings_red_flags`, `activity_and_diet_restrictions`, `follow_up_instructions`, `negations_and_contraindications`).
+   - Generates **5th–6th grade Simple English** instructions and culturally adapted **Hindi (Devanagari)** and **Bengali (Bengali script)** care plans preserving English drug names alongside transliterated names for medicine-strip matching.
+3. **Stage 3 — Live Evaluation Metrics Scorecard ([backend/metrics_evaluator.py](backend/metrics_evaluator.py)):**
+   - **Readability (Flesch-Kincaid Grade Level):** Tracks source-to-target simplification (e.g., `Grade 13.4 → Grade 5.4`).
+   - **Factual Consistency (NLI Entailment):** Verifies simplified output against source notes via `DeBERTa-v3` entailment and entity/dosage checks, flagging any ungrounded drug or numeric dose.
+   - **Instruction Omission Rate:** Cross-checks every atomic clinical fact (including `"Do NOT take"` prohibitions and red flags) against bilingual outputs, surfacing any missed items verbatim.
+4. **Stage 4 — Calibrated Confidence Gate & Clinician Reviewer Mode ([backend/confidence_calibrator.py](backend/confidence_calibrator.py)):**
+   - Weighted multi-factor certainty calibration:
+     - **Token Certainty (30%)** + **Abbreviation Certainty (25%)** + **NLI Factual Consistency (25%)** + **Fact Completeness (20%)**.
+   - **Hard-Cap Safety Rule:** If any medication dose, frequency, red-flag warning, or corrupted segment is omitted, `overall_confidence` is hard-capped at **`0.65`**, automatically triggering clinician review regardless of language fluency.
+   - Interactive threshold slider (`50%`–`99%`, default `80%`) and **Clinician Reviewer Mode** inspection modal that locks/blurs unverified patient instructions behind a safety overlay until edited and signed off.
 
-| Model / Source | Open Repository | Role in CareGuardian |
+---
+
+## 💻 Workspace, Benchmarks & Model Card Views
+
+- **SLM Workspace (`#workspace`):**
+  - Immediate plain-text input box (`Doctor's Discharge Notes (Text)`) with **Clear** action and **Optional Multimodal Input** (`Scan / OCR` & `Voice Dictation`) tucked inside a collapsible accordion.
+  - **4 Curated Synthetic Demo Presets:**
+    1. `Case 1: Standard Cardiology Discharge` (`CASE-01`) — High-confidence clean bilingual rewrite & triple-therapy DDI check.
+    2. `Case 2: Ambiguous Abbreviations (MeDAL Edge Case)` (`DEMO-MEDAL-EDGE`) — Polysemy test across `MS`, `OD`, `PE`, and `SOB`.
+    3. `Case 3: Dense Polypharmacy & Negations` (`DEMO-NEGATIONS`) — Dynamic extraction & preservation of `"Do NOT take"` contraindications.
+    4. `Case 4: Incomplete / Corrupted Note` (`DEMO-CORRUPTED`) — Triggers low confidence / hard cap (`<= 65%`) -> Human Clinician Review escalation.
+  - **Pipeline Execution Trace (JSON) Drawer:** Displays exact per-stage latency in milliseconds (`pipeline_trace.stage_latencies_ms`) and expandable raw JSON payload with **Copy JSON**.
+  - **Live Backend Connection Status & Fallback ([src/lib/slmApi.ts](src/lib/slmApi.ts)):** Header pill displays `SLM Backend: Connected [Qwen2.5-3B • CUDA]` when reachable via `VITE_SLM_API_URL` / `NEXT_PUBLIC_SLM_API_URL` (`http://localhost:8000` default) or gracefully switches to `Offline / Demo Mode` on Vercel with pre-computed preset outputs, tunnel URL input, and custom-text fallback notice.
+- **Evaluation & Benchmarks (`#benchmarks`, [src/components/EvaluationBenchmarks.tsx](src/components/EvaluationBenchmarks.tsx)):**
+  - **Section A:** MeDAL Disambiguation Comparison Table (Accuracy %, Parameter Size, Local/Offline Capability, Latency) comparing CareGuardian SLM (`93.6%`, `3B`, `42 ms`) against reference GPT-4 (`89.4%`, `1,850 ms`), LLaMA-3-70B (`87.1%`, `2,400 ms`), and Bio_ClinicalBERT (`78.5%`).
+  - **Section B:** 100-Item Rewrite & Calibration Summary (`Grade 13.4 → Grade 5.3`, `98.4%` Factual Consistency, `0.8%` Omission Rate, `95.2% Precision / 100% Recall` at the `0.80` threshold).
+  - **Section C:** Interactive 100-Item Test Set Explorer powered by [backend/test_set_100.json](backend/test_set_100.json) (`50` MeDAL items, `40` Discharge Rewrites, `10` Documented Hard Failures) with category filters, text search, and one-click **Load & Run in Workspace**.
+- **Printable 1-Page Model Card (`#model-card`, [src/components/ModelCardView.tsx](src/components/ModelCardView.tsx)):**
+  - Standard Mitchell et al. Model Card covering open weights/quantization, intended use & clinical warnings, zero-PHI datasets, quantitative metrics, documented failure modes, and dedicated `@media print` 1-page print button.
+
+---
+
+## 🧠 Open Models & Knowledge Bases
+
+| Component | Model / Dataset | Role |
 | :--- | :--- | :--- |
-| **`d4data/biomedical-ner-all`** | [Hugging Face Hub](https://huggingface.co/d4data/biomedical-ner-all) / [GitHub](https://github.com/d4data-official/biomedical-ner) | 107-entity biomedical NER extracting Medication, Dosage, Frequency, Route, and Indications from unstructured clinical text. |
-| **`Bio_ClinicalBERT`** | [Hugging Face Hub](https://huggingface.co/emilyalsentzer/Bio_ClinicalBERT) / [GitHub](https://github.com/EmilyAlsentzer/clinicalBERT) | Pre-trained on 2M+ MIMIC-III clinical ICU discharge summaries for clinical context understanding. |
-| **`PubMedBERT`** | [Hugging Face Hub](https://huggingface.co/microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract) | Domain-specific biomedical language model for verifying medical literature and pharmacology assertions. |
-| **NIH NLM RxNav & RxNorm** | [National Library of Medicine API](https://rxnav.nlm.nih.gov/REST/interaction/interaction.json) | Standardized RxCUI normalization and authoritative government clinical drug-drug interaction validation. |
-| **TWOSIDES / ChCh-Miner** | [Stanford SNAP Biodata](https://snap.stanford.edu/biodata/datasets/10002/10002-ChCh-Miner.html) | Polypharmacy adverse event relationship graphs with 63,473 drug pairs and 1,318 adverse events. |
+| **Primary Bilingual & Disambiguation SLM** | [`Qwen/Qwen2.5-3B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) | 4-bit NF4 (`BitsAndBytesConfig` on CUDA) / BFloat16 CPU fallback; abbreviation disambiguation & constrained bilingual rewriting |
+| **Biomedical NER Encoder** | [`d4data/biomedical-ner-all`](https://huggingface.co/d4data/biomedical-ner-all) & [`emilyalsentzer/Bio_ClinicalBERT`](https://huggingface.co/emilyalsentzer/Bio_ClinicalBERT) | Entity recognition & clinical discharge representation |
+| **NLI Factual Verification** | [`MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) | Sentence-level entailment verification against source notes |
+| **Abbreviation & DDI Knowledge** | **MeDAL (14.3M)**, **NIH NLM RxNav**, **Stanford SNAP TWOSIDES** | Polysemous abbreviation lexicon, RxNorm ingredient mapping, & deterministic DDI shield |
 
 ---
 
-## 🌐 Universal Accessibility Architecture (WCAG 2.2 AAA)
+## 📡 API Endpoints
 
-CareGuardian is engineered from the ground up for patients with sensory, cognitive, or physical disabilities:
+Both the **Python FastAPI SLM server** ([backend/app.py](backend/app.py)) and the **Vercel Serverless / Node.js API** ([api/](api/), [server.js](server.js)) expose:
 
-- **Auditory (Speech-to-Speech & TTS):**
-  - Instant voice readout of medications, warnings, and emergency procedures using natural browser speech synthesis.
-  - Variable speed selection (0.8x gentle rate for elderly users, 1.0x standard, 1.2x fast).
-  - Hands-free voice speech-to-text input (SpeechRecognition API) for patient questions and dictation.
-- **Visual (High-Contrast & Dyslexia Support):**
-  - **Ultra-High Contrast Mode:** Switches to true black `#000000` with vivid gold, cyan, and crimson alerts exceeding 7:1 WCAG AAA contrast ratio.
-  - **Dyslexia Typography:** Instant toggle to high-legibility fonts (Atkinson Hyperlegible) with increased letter tracking and line spacing (1.85).
-  - **Dynamic Scaler:** Scalable layout supporting 100%, 120%, 140%, and 160% font sizes without text truncation.
-- **Cognitive (Plain Language Health Literacy):**
-  - Automated translation of clinical Latin abbreviations (`BID`, `QHS`, `PRN`, `PO`, `s/p`, `DES`, `CABG`) into conversational 5th-grade terms.
-  - Visual time-of-day pictograms (🌅 Morning, ☀️ Lunch, 🌆 Dinner, 🌙 Bedtime, ⚠️ As Needed) paired with dietary requirements.
+- `GET /api/health` — Active model identifiers, hardware accelerator (`cuda`/`mps`/`cpu`), quantization mode, and safety threshold.
+- `POST /api/analyze` — End-to-end 4-stage pipeline returning DDI alerts, Stage 1 abbreviations, Stage 2 bilingual care plans, Stage 3 evaluation metrics, Stage 4 calibrated routing, and `pipeline_trace`.
+- `POST /api/disambiguate` — Stage 1 MeDAL context-aware clinical abbreviation disambiguation.
+- `POST /api/bilingual-rewrite` — Stage 2 structured clinical fact extraction & Hindi/Bengali plain-language rewriting.
+- `POST /api/evaluate-metrics` — Stage 3 readability reduction, NLI factual consistency, and instruction omission evaluation.
+- `POST /api/calibrate-confidence` — Stage 4 weighted confidence calibration & hard-cap escalation routing.
+- `GET /api/benchmarks` — Section A MeDAL benchmark table & Section B 100-item aggregate calibration summary.
+- `GET /api/test-set` — Section C 100-item synthetic evaluation dataset (`?category=` and `?q=` filters supported).
+- `GET /api/samples` & `POST /api/chat` — Curated synthetic demo cases & patient Q&A companion.
 
 ---
 
-## 🚀 Quick Start Guide
+## 🚀 Quick Start & Local Development
 
-### Prerequisites
-- **Node.js:** v18+ (tested on Node v24)
-- **Browser:** Chrome, Edge, Safari, or Firefox (with Web Speech API support)
-- *(Optional for Python Hugging Face CLI):* Python 3.9+ with `pip install -r scripts/requirements.txt`
-
-### 1. Launch the Application
-
+### 1. Frontend + Node.js / Serverless Engine
 ```bash
-cd "C:\Users\Tanishk Raj Singh\.gemini\antigravity\scratch\clinical-discharge-guardian"
+# Start local Node.js web server & clinical API (http://localhost:3000)
 node server.js
-```
 
-Open your browser to: **`http://localhost:3000`**
-
-### 2. Run Verification Tests
-
-```bash
+# Run the full 64-assertion clinical & pipeline verification suite
 npm test
 ```
 
-### 3. (Optional) Run the Hugging Face Transformers Pipeline
-
-To test the open-source Hugging Face model locally with Python:
-
+### 2. Python FastAPI SLM Backend (PyTorch + Hugging Face)
 ```bash
-pip install -r scripts/requirements.txt
-python scripts/huggingface_clinical_ner.py --text "Discharge on Aspirin 81mg QD, Clopidogrel 75mg QD, and Warfarin 5mg."
+pip install -r backend/requirements.txt
+
+# Launch FastAPI server (http://localhost:8000, Swagger docs at /docs)
+uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
+
+# Run all Python Stage 1–4 unit test suites
+python -m backend.test_abbreviation_resolver
+python -m backend.test_bilingual_rewriter
+python -m backend.test_metrics_evaluator
+python -m backend.test_confidence_calibrator
 ```
+
+To point the Vercel frontend (`https://clinical-discharge-guardian.vercel.app/`) to a local/tunnel FastAPI GPU instance, set `VITE_SLM_API_URL` / `NEXT_PUBLIC_SLM_API_URL`, pass `?slm_url=https://your-tunnel-url`, or enter the URL directly in the header **Offline / Demo Mode** connection bar.
 
 ---
 
-## 📂 Project Architecture
+## 📂 Repository Structure
 
-```
+```text
 clinical-discharge-guardian/
-├── README.md                      # Comprehensive documentation & open repo guide
-├── package.json                   # Scripts, metadata, test runner
-├── vercel.json                    # Vercel deployment configuration
-├── server.js                      # Native Node.js HTTP server & Clinical API
-├── api/                           # Vercel serverless API handlers (analyze, chat, health, samples)
-├── lib/                           # Core clinical decision support engine
+├── README.md                          # Project overview, pipeline docs, API reference & quickstart
+├── package.json                       # Node scripts (build, start, test)
+├── vercel.json                        # Vercel static + Node.js serverless deployment config
+├── .vercelignore                      # Excludes local Python backend & weights scripts from Vercel bundle
+├── server.js                          # Local Node.js HTTP server & clinical API router
+├── index.html / styles.css / app.js   # Primary web app source (synced to public/)
+├── public/                            # Vercel static build output (index.html, styles.css, app.js, passport.html)
+├── src/
+│   ├── lib/slmApi.ts                  # Typed FastAPI SLM client + offline fallback & preset handler
+│   └── components/
+│       ├── EvaluationBenchmarks.tsx   # Sections A, B, C & 100-Item Interactive Explorer component
+│       └── ModelCardView.tsx          # Printable 1-page Mitchell et al. Model Card component
+├── api/                               # Vercel Node.js serverless API functions
+│   ├── analyze.js                     # Unified Stage 0–4 pipeline + pipeline_trace telemetry
+│   ├── benchmarks.js                  # GET /api/benchmarks
+│   ├── test-set.js                    # GET /api/test-set
+│   ├── disambiguate.js                # POST /api/disambiguate
+│   ├── bilingual-rewrite.js           # POST /api/bilingual-rewrite
+│   ├── evaluate-metrics.js            # POST /api/evaluate-metrics
+│   ├── calibrate-confidence.js        # POST /api/calibrate-confidence
+│   ├── chat.js / health.js / samples.js
+├── backend/                           # Local PyTorch + Hugging Face FastAPI SLM Server
+│   ├── app.py / config.py / pipeline.py
+│   ├── abbreviation_resolver.py       # Stage 1 MeDAL disambiguation
+│   ├── bilingual_rewriter.py          # Stage 2 fact extraction + Hindi/Bengali SLM rewrite
+│   ├── metrics_evaluator.py           # Stage 3 FK readability + DeBERTa NLI + omission rate
+│   ├── confidence_calibrator.py       # Stage 4 weighted calibration + 0.65 hard-cap escalation
+│   ├── test_set_100.json              # 100-item evaluation dataset (50 MeDAL + 40 Discharge + 10 Failures)
+│   ├── test_*.py                      # Python unit test suites for Stages 1–4
+│   └── requirements.txt               # FastAPI, PyTorch, Transformers, Accelerate, BitsAndBytes, Textstat
+├── lib/clinical-engine.js             # Modular clinical engine shared by Node & Vercel serverless APIs
 ├── data/
-│   ├── ddi_knowledge_base.json     # 45+ Curated High-Risk Clinical DDI & Food rules
-│   ├── clinical_samples.json       # Realistic cardiology, geriatric & pulmonary cases
-│   └── rxnorm_cache.json           # RxCUI drug nomenclature & dietary mappings
-├── scripts/
-│   ├── requirements.txt            # Python Hugging Face dependencies
-│   ├── huggingface_clinical_ner.py  # Python Hugging Face pipeline (d4data/biomedical-ner-all)
-│   ├── download_open_models.py      # Automated weights downloader for offline deployment
-│   └── test_clinical_cases.js       # Verification test suite (100% pass rate)
-└── public/
-    ├── index.html                 # Accessible, responsive single-page web app
-    ├── styles.css                 # WCAG AAA High Contrast, Dyslexic typography
-    ├── app.js                     # Multimodal OCR, Speech STT/TTS, Safety Guardian
-    └── passport.html              # Printable Discharge Passport & SOS Wallet Card
+│   ├── test_set_100.json              # Mirror of 100-item evaluation dataset for serverless /api/test-set
+│   ├── clinical_samples.json          # Curated synthetic discharge & interview preset cases
+│   ├── ddi_knowledge_base.json        # Deterministic DDI & food-drug interaction rules
+│   └── rxnorm_cache.json              # RxNorm RxCUI drug mappings
+└── scripts/
+    └── test_clinical_cases.js         # Automated verification suite (64 assertions)
 ```
 
 ---
 
-## ⚖️ Clinical Disclaimer
+## ⚖️ Clinical & Privacy Disclaimer
 
-CareGuardian is an assistive health technology grounded in open-source biomedical models and NIH NLM RxNav data. It is intended to augment patient comprehension, bridge communication barriers, and serve as a clinical decision support guardrail. All changes to drug regimens must be supervised by a licensed medical practitioner.
+CareGuardian is an open-source research and accessibility prototype designed to evaluate biomedical Small Language Models for patient comprehension and clinician decision support. All included records are open-access or synthetically constructed following HIPAA Safe Harbor guidelines. **It is not a medical device, does not replace physician/pharmacist review, and must never receive real patient PHI.**
