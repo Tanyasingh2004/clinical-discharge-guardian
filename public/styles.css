@@ -4795,3 +4795,205 @@ body {
 .btn-load-run-item:hover {
   filter: brightness(1.12);
 }
+
+/* ==========================================================================
+   SLM Connection Pill, Offline Guide Banner & Printable 1-Page Model Card
+   ========================================================================== */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.slm-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.slm-conn-pill.is-connected {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.slm-conn-pill.is-offline {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.slm-conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.slm-offline-banner {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.95));
+  border-top: 1px solid rgba(245, 158, 11, 0.3);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 0.55rem 1.5rem;
+}
+
+.slm-offline-banner[hidden] {
+  display: none;
+}
+
+.slm-offline-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.slm-offline-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: #fde68a;
+  line-height: 1.45;
+  flex: 1 1 540px;
+}
+
+.slm-offline-msg code {
+  background: rgba(15, 23, 42, 0.85);
+  color: #38bdf8;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.73rem;
+}
+
+.slm-offline-connect-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.slm-url-input {
+  background: #060911;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  width: 220px;
+}
+
+.btn-connect-slm {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-connect-slm:hover {
+  background: rgba(56, 189, 248, 0.28);
+}
+
+.custom-offline-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-left: 4px solid #38bdf8;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 0.78rem;
+  color: #bae6fd;
+  line-height: 1.45;
+}
+
+.custom-offline-notice[hidden] {
+  display: none;
+}
+
+.custom-offline-notice a {
+  color: #38bdf8;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.mc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.btn-print-model-card {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-print-model-card:hover {
+  background: rgba(56, 189, 248, 0.28);
+}
+
+.mc-block-full {
+  grid-column: 1 / -1;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-model-card,
+  .printable-model-card * {
+    visibility: visible;
+  }
+  .printable-model-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0.5rem;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .printable-model-card .model-card-container,
+  .printable-model-card .mc-block {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  .printable-model-card h2,
+  .printable-model-card h3,
+  .printable-model-card h4,
+  .printable-model-card li,
+  .printable-model-card p,
+  .printable-model-card span {
+    color: #0f172a !important;
+  }
+  .btn-print-model-card {
+    display: none !important;
+  }
+}

@@ -13,6 +13,9 @@ const state = {
   targetLanguage: 'Hindi',
   confidenceThreshold: 0.80,
   clinicianVerified: false,
+  slmConnected: false,
+  slmApiBaseUrl: 'http://localhost:8000',
+  activePresetId: 'CASE-01',
   activeTab: 'view-text',
   activeResultTab: 'tab-alerts',
   recognition: null,
@@ -189,6 +192,15 @@ const elements = {
   explorerFilterBtns: document.querySelectorAll('.explorer-filter-btn'),
   testExplorerTbody: document.getElementById('test-explorer-tbody'),
 
+  // Live SLM Backend Connection & Printable Model Card
+  slmConnectionPill: document.getElementById('slm-connection-pill'),
+  slmConnectionText: document.getElementById('slm-connection-text'),
+  slmOfflineBanner: document.getElementById('slm-offline-banner'),
+  slmUrlInput: document.getElementById('slm-url-input'),
+  btnConnectSlm: document.getElementById('btn-connect-slm'),
+  customTextOfflineNotice: document.getElementById('custom-text-offline-notice'),
+  btnPrintModelCard: document.getElementById('btn-print-model-card'),
+
   // Chatbot
   chatMessages: document.getElementById('chat-messages'),
   chatUserInput: document.getElementById('chat-user-input'),
@@ -206,6 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupModalityTabs();
   setupOCR();
   setupChat();
+  setupSlmConnectionMonitor();
   setupEvaluationBenchmarks();
   await loadSampleCases();
   loadInitialCase('CASE-01');
@@ -780,6 +793,7 @@ async function loadSampleCases() {
 
     elements.btnAnalyze.addEventListener('click', runAnalysis);
     elements.btnClearText.addEventListener('click', () => {
+      state.activePresetId = null;
       elements.clinicalTextarea.value = '';
       elements.clinicalTextarea.focus();
       if (elements.presetCaseBtns) {
@@ -789,6 +803,7 @@ async function loadSampleCases() {
     });
 
     elements.clinicalTextarea.addEventListener('input', () => {
+      state.activePresetId = null;
       if (elements.presetCaseBtns) {
         elements.presetCaseBtns.forEach(b => b.classList.remove('active'));
       }
@@ -804,6 +819,7 @@ function loadInitialCase(caseId) {
   const c = state.sampleCases.find(item => item.id === caseId || item.synthetic_id === caseId);
   if (!c) return;
 
+  state.activePresetId = c.id;
   if (elements.sampleSelector) {
     elements.sampleSelector.value = c.id;
   }
@@ -833,6 +849,7 @@ async function runAnalysis() {
     text: text,
     target_language: state.targetLanguage || 'Hindi',
     confidence_threshold: state.confidenceThreshold,
+    preset_id: state.activePresetId || null,
     patient: {
       name: elements.patientName.value.trim(),
       age: parseInt(elements.patientAge.value) || 65,
@@ -844,14 +861,56 @@ async function runAnalysis() {
   elements.btnAnalyze.innerHTML = '<span class="spinner" aria-hidden="true"></span> Evaluating via Clinical Guardian AI...';
   elements.btnAnalyze.disabled = true;
 
-  try {
-    const res = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+  const PRESET_SET = new Set(['CASE-01', 'DEMO-MEDAL-EDGE', 'DEMO-NEGATIONS', 'DEMO-CORRUPTED']);
+  const isCuratedPreset = Boolean(state.activePresetId && PRESET_SET.has(state.activePresetId));
 
-    const data = await res.json();
+  try {
+    let data = null;
+
+    // 1. If Python SLM backend is connected, attempt live FastAPI inference first
+    if (state.slmConnected && state.slmApiBaseUrl) {
+      try {
+        const liveRes = await fetch(`${state.slmApiBaseUrl}/api/analyze`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            discharge_text: text,
+            target_language: payload.target_language,
+            confidence_threshold: payload.confidence_threshold
+          })
+        });
+        if (liveRes.ok) {
+          data = await liveRes.json();
+          // Ensure UI-required DDI/schedule compatibility fields exist
+          if (!data.safety && data.ddi_safety_evaluation) data.safety = data.ddi_safety_evaluation;
+          if (!data.extraction && data.clinical_entities) data.extraction = data.clinical_entities;
+          if (!data.schedule) data.schedule = { morning: [], afternoon: [], evening: [], bedtime: [], as_needed: [] };
+          data.slm_connection = { mode: 'LIVE_PYTHON_SLM', slm_url: state.slmApiBaseUrl };
+        }
+      } catch {
+        updateSlmConnectionUi(false, null);
+      }
+    }
+
+    // 2. Fallback cleanly on public Vercel / offline demo mode
+    if (!data) {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      data = await res.json();
+      data.slm_connection = {
+        mode: isCuratedPreset ? 'PRECOMPUTED_PRESET_FALLBACK' : 'OFFLINE_CUSTOM_FALLBACK',
+        slm_url: state.slmApiBaseUrl,
+        requires_live_python_backend: !isCuratedPreset
+      };
+    }
+
+    if (elements.customTextOfflineNotice) {
+      elements.customTextOfflineNotice.hidden = state.slmConnected || isCuratedPreset;
+    }
+
     state.clinicianVerified = false;
     state.currentAnalysis = data;
     renderResults(data);
@@ -2300,6 +2359,7 @@ function renderTestSetExplorer() {
 function loadTestItemIntoWorkspace(item) {
   if (!item || !elements.clinicalTextarea) return;
 
+  state.activePresetId = null;
   if (elements.presetCaseBtns) {
     elements.presetCaseBtns.forEach(b => b.classList.remove('active'));
   }
@@ -2337,4 +2397,94 @@ function loadTestItemIntoWorkspace(item) {
 
   runAnalysis();
   announceToScreenReader(`Loaded ${item.id} into SLM Workspace and initiated analysis.`);
+}
+
+/* ==========================================================================
+   Live Python SLM Backend Connection Monitor & Model Card Print Support
+   ========================================================================== */
+function resolveClientSlmUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qUrl = params.get('slm_url');
+    if (qUrl) {
+      window.localStorage.setItem('CAREGUARDIAN_SLM_URL', qUrl.replace(/\/+$/, ''));
+    }
+    const stored = window.localStorage.getItem('CAREGUARDIAN_SLM_URL');
+    if (stored) return stored.replace(/\/+$/, '');
+  } catch {
+    // Ignore storage errors
+  }
+  return (window.VITE_SLM_API_URL || window.NEXT_PUBLIC_SLM_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+}
+
+async function setupSlmConnectionMonitor() {
+  state.slmApiBaseUrl = resolveClientSlmUrl();
+  if (elements.slmUrlInput) {
+    elements.slmUrlInput.value = state.slmApiBaseUrl;
+  }
+
+  if (elements.btnConnectSlm && elements.slmUrlInput) {
+    elements.btnConnectSlm.addEventListener('click', async () => {
+      const nextUrl = (elements.slmUrlInput.value || 'http://localhost:8000').trim().replace(/\/+$/, '');
+      state.slmApiBaseUrl = nextUrl;
+      try {
+        window.localStorage.setItem('CAREGUARDIAN_SLM_URL', nextUrl);
+      } catch {}
+      await checkSlmBackendHealthClient(nextUrl);
+    });
+  }
+
+  if (elements.btnPrintModelCard) {
+    elements.btnPrintModelCard.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
+  await checkSlmBackendHealthClient(state.slmApiBaseUrl);
+}
+
+async function checkSlmBackendHealthClient(baseUrl) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 2200) : null;
+
+  try {
+    const res = await fetch(`${baseUrl}/api/health`, {
+      method: 'GET',
+      signal: controller ? controller.signal : undefined
+    });
+    if (timer) clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const health = await res.json();
+    updateSlmConnectionUi(true, health);
+  } catch {
+    if (timer) clearTimeout(timer);
+    updateSlmConnectionUi(false, null);
+  }
+}
+
+function updateSlmConnectionUi(connected, healthData) {
+  state.slmConnected = Boolean(connected);
+
+  if (elements.slmConnectionPill && elements.slmConnectionText) {
+    elements.slmConnectionPill.classList.toggle('is-connected', state.slmConnected);
+    elements.slmConnectionPill.classList.toggle('is-offline', !state.slmConnected);
+
+    if (state.slmConnected && healthData) {
+      const dev = String(healthData.device || 'CUDA').toUpperCase();
+      const modelRaw = String((healthData.models && healthData.models.slm_bilingual_rewriter) || 'Qwen2.5-3B');
+      const modelShort = modelRaw.includes('Qwen2.5-3B') ? 'Qwen2.5-3B' : modelRaw.split('/').pop();
+      elements.slmConnectionText.textContent = `SLM Backend: Connected [${modelShort} • ${dev}]`;
+    } else {
+      elements.slmConnectionText.textContent = 'Offline / Demo Mode';
+    }
+  }
+
+  if (elements.slmOfflineBanner) {
+    elements.slmOfflineBanner.hidden = state.slmConnected;
+  }
+
+  if (elements.customTextOfflineNotice && state.slmConnected) {
+    elements.customTextOfflineNotice.hidden = true;
+  }
 }
