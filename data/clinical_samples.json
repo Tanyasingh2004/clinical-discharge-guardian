@@ -63,6 +63,66 @@
         "Ciprofloxacin + Prednisone: Steroid + Fluoroquinolone drastically elevates Achilles tendon rupture danger."
       ],
       "tags": ["Pulmonology", "Asthma", "Black Box Warning", "ESL", "Synthetic"]
+    },
+    {
+      "id": "DEMO-MEDAL-EDGE",
+      "synthetic_id": "SYN-DEMO-002",
+      "title": "Case 2: Ambiguous Abbreviations (MeDAL Edge Case)",
+      "patient": {
+        "name": "SYN-DEMO-002 (MeDAL Polysemy Edge Case)",
+        "age": 64,
+        "gender": "Female",
+        "primary_language": "English",
+        "reading_level": "Grade 5",
+        "allergies": ["No known drug allergies"],
+        "known_conditions": ["Mitral Stenosis", "Open-Angle Glaucoma", "Post-DVT Anticoagulation"]
+      },
+      "doctor_raw_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nCARDIOLOGY & OPHTHALMOLOGY DISCHARGE NOTE\nSYNTHETIC PATIENT ID: SYN-DEMO-002 | AGE: 64\nASSESSMENT: Echo confirms moderate MS with valve area 1.3 cm2. CTA chest negative for acute PE; routine PE shows clear lungs.\nPRESENTING SYMPTOM: Mild exertional SOB and dyspnea improved after diuresis.\nDISCHARGE MEDICATIONS:\n1. Aspirin 81 mg PO OD (oral antiplatelet therapy daily).\n2. Timolol 0.5% ophthalmic drops 1 drop in OD BID for glaucoma eye pressure.\n3. MS 2 mg IV Q4H PRN severe acute breakthrough pain prior to discharge only.\n4. Metoprolol 25 mg PO BID for heart rate control.\nDIET: Low sodium diet (< 2g/day).\nFOLLOW-UP: Cardiology and Ophthalmology clinic follow-up in 10 days.\nRED FLAGS: Sudden severe chest pain, worsening SOB at rest, fainting (syncope), or vision loss.",
+      "critical_hazards": [
+        "Polysemy Stress Test: Distinguishes 'MS' (Mitral Stenosis vs. Morphine Sulfate), 'OD' (Once Daily vs. Right Eye), 'PE' (Pulmonary Embolism vs. Physical Exam), and 'SOB' (Shortness of Breath)."
+      ],
+      "tags": ["MeDAL", "Polysemy", "Edge Case", "Synthetic"]
+    },
+    {
+      "id": "DEMO-NEGATIONS",
+      "synthetic_id": "SYN-DEMO-003",
+      "title": "Case 3: Dense Polypharmacy & Negations",
+      "patient": {
+        "name": "SYN-DEMO-003 (Dense Polypharmacy & Negations)",
+        "age": 77,
+        "gender": "Male",
+        "primary_language": "English",
+        "reading_level": "Grade 5",
+        "allergies": ["Penicillin (Anaphylaxis)"],
+        "known_conditions": ["Stage 3b Chronic Kidney Disease (eGFR 32)", "Atrial Fibrillation", "Hypothyroidism", "Coronary Artery Disease"]
+      },
+      "doctor_raw_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nCOMPLEX POLYPHARMACY DISCHARGE SUMMARY\nSYNTHETIC PATIENT ID: SYN-DEMO-003 | AGE: 77\nDIAGNOSIS: CKD-3b, Paroxysmal Afib, Dyslipidemia, Hypothyroidism.\nDISCHARGE MEDICATIONS:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Atorvastatin 40 mg PO QHS.\n3. Lisinopril 20 mg PO QD.\n4. Spironolactone 25 mg PO QD.\n5. Levothyroxine 75 mcg PO QD on empty stomach.\n6. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS & CONTRAINDICATIONS:\n- Do NOT take Ibuprofen, Advil, Motrin, Aleve, or any NSAID painkillers due to kidney injury and GI bleed risk.\n- Do NOT take potassium supplements or potassium-based salt substitutes while on Lisinopril and Spironolactone.\n- Do NOT consume grapefruit or grapefruit juice while taking Atorvastatin.\n- Do NOT take Calcium or iron tablets within 4 hours of Levothyroxine.\n- Do NOT stop Warfarin abruptly without physician guidance.\nFOLLOW-UP: Repeat BMP and INR in 5 days. Nephrology and Cardiology follow-up in 10 days.\nRED FLAGS: Black tarry stools, coughing up blood, severe chest pain, confusion, or shortness of breath.",
+      "critical_hazards": [
+        "Lisinopril + Spironolactone: Dual potassium-sparing hyperkalemia risk.",
+        "Calcium + Levothyroxine: Chelation blocks thyroid hormone absorption.",
+        "Strict Negations Preservation: Five 'Do NOT take' prohibitions must be preserved intact."
+      ],
+      "tags": ["Polypharmacy", "Negations", "CKD", "Synthetic"]
+    },
+    {
+      "id": "DEMO-CORRUPTED",
+      "synthetic_id": "SYN-DEMO-004",
+      "title": "Case 4: Incomplete / Corrupted Note",
+      "patient": {
+        "name": "SYN-DEMO-004 (Corrupted / Truncated Input)",
+        "age": 71,
+        "gender": "Unknown",
+        "primary_language": "Hindi",
+        "reading_level": "Grade 5",
+        "allergies": ["Unverified"],
+        "known_conditions": ["Unverified Discharge Record"]
+      },
+      "doctor_raw_text": "[SYNTHETIC / DE-IDENTIFIED CORRUPTED OCR FRAGMENT]\nPT ID: SYN-DEMO-004\nDx: MS ... PE [ILLEGIBLE OCR SCAN].\nMeds:\n1. Warfarin ??? mg OD [ILLEGIBLE DOSE AND FREQUENCY]\n2. Amiodarone [TRUNCATED INSTRUCTION - DOSE UNKNOWN]\nF/U: [MISSING FOLLOW-UP TIMELINE]\nRed flags: [TRUNCATED]",
+      "critical_hazards": [
+        "Corrupted Dose Token: Warfarin dosage replaced by '??? mg' triggers automatic hard cap (<= 65%) and Clinician Review Lock.",
+        "Truncated Instructions & Ambiguous Context: Uncontextualized 'MS', 'OD', and 'PE' reduce disambiguation certainty."
+      ],
+      "tags": ["Low Confidence", "Human Escalation", "Corrupted OCR", "Synthetic"]
     }
   ]
 }

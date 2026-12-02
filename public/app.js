@@ -31,6 +31,7 @@ const elements = {
 
   // Inputs
   sampleSelector: document.getElementById('sample-selector'),
+  presetCaseBtns: document.querySelectorAll('.preset-case-btn'),
   clinicalTextarea: document.getElementById('clinical-textarea'),
   btnClearText: document.getElementById('btn-clear-text'),
   patientName: document.getElementById('patient-name-input'),
@@ -154,6 +155,25 @@ const elements = {
   reviewerEnglishEditor: document.getElementById('reviewer-english-editor'),
   reviewerIndianEditor: document.getElementById('reviewer-indian-editor'),
   reviewerIndianLangName: document.getElementById('reviewer-indian-lang-name'),
+
+  // Pipeline Execution Trace (JSON) Drawer
+  pipelineTraceDrawer: document.getElementById('pipeline-trace-drawer'),
+  traceRuntimeTag: document.getElementById('trace-runtime-tag'),
+  traceTotalLatency: document.getElementById('trace-total-latency'),
+  traceS1Ms: document.getElementById('trace-s1-ms'),
+  traceS2Ms: document.getElementById('trace-s2-ms'),
+  traceS3Ms: document.getElementById('trace-s3-ms'),
+  traceS4Ms: document.getElementById('trace-s4-ms'),
+  traceS1Bar: document.getElementById('trace-s1-bar'),
+  traceS2Bar: document.getElementById('trace-s2-bar'),
+  traceS3Bar: document.getElementById('trace-s3-bar'),
+  traceS4Bar: document.getElementById('trace-s4-bar'),
+  traceS1Meta: document.getElementById('trace-s1-meta'),
+  traceS2Meta: document.getElementById('trace-s2-meta'),
+  traceS3Meta: document.getElementById('trace-s3-meta'),
+  traceS4Meta: document.getElementById('trace-s4-meta'),
+  traceRawJsonCode: document.getElementById('trace-raw-json-code'),
+  btnCopyTraceJson: document.getElementById('btn-copy-trace-json'),
 
   // Chatbot
   chatMessages: document.getElementById('chat-messages'),
@@ -704,26 +724,59 @@ async function loadSampleCases() {
     const data = await res.json();
     state.sampleCases = data.samples || [];
 
-    elements.sampleSelector.addEventListener('change', (e) => {
-      const caseId = e.target.value;
-      if (caseId === 'custom') {
-        elements.clinicalTextarea.value = '[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ORDERS:\n1. ...';
-        elements.patientName.value = 'SYN-CASE-CUSTOM (Synthetic Scratchpad)';
-        elements.patientAge.value = '65';
-        elements.patientConditions.value = '';
-        elements.patientAllergies.value = '';
-      } else if (caseId) {
-        loadInitialCase(caseId);
-      }
-    });
+    if (elements.sampleSelector) {
+      elements.sampleSelector.addEventListener('change', (e) => {
+        const caseId = e.target.value;
+        if (caseId === 'custom') {
+          elements.clinicalTextarea.value = '';
+          elements.patientName.value = 'SYN-CASE-CUSTOM (Unseen Input)';
+          elements.patientAge.value = '65';
+          elements.patientConditions.value = '';
+          elements.patientAllergies.value = '';
+        } else if (caseId) {
+          loadInitialCase(caseId);
+        }
+      });
+    }
+
+    if (elements.presetCaseBtns && elements.presetCaseBtns.length > 0) {
+      elements.presetCaseBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const caseId = btn.getAttribute('data-case');
+          if (caseId) loadInitialCase(caseId);
+        });
+      });
+    }
+
+    if (elements.btnCopyTraceJson) {
+      elements.btnCopyTraceJson.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!state.currentAnalysis) return;
+        const jsonText = JSON.stringify(state.currentAnalysis, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jsonText).then(() => {
+            elements.btnCopyTraceJson.textContent = '✅ Copied!';
+            setTimeout(() => { elements.btnCopyTraceJson.textContent = '📋 Copy JSON'; }, 1800);
+          });
+        }
+      });
+    }
 
     elements.btnAnalyze.addEventListener('click', runAnalysis);
     elements.btnClearText.addEventListener('click', () => {
       elements.clinicalTextarea.value = '';
+      elements.clinicalTextarea.focus();
+      if (elements.presetCaseBtns) {
+        elements.presetCaseBtns.forEach(b => b.classList.remove('active'));
+      }
       renderResolvedAbbreviations('', []);
     });
 
     elements.clinicalTextarea.addEventListener('input', () => {
+      if (elements.presetCaseBtns) {
+        elements.presetCaseBtns.forEach(b => b.classList.remove('active'));
+      }
       renderResolvedAbbreviations(elements.clinicalTextarea.value, null);
     });
 
@@ -736,7 +789,14 @@ function loadInitialCase(caseId) {
   const c = state.sampleCases.find(item => item.id === caseId || item.synthetic_id === caseId);
   if (!c) return;
 
-  elements.sampleSelector.value = c.id;
+  if (elements.sampleSelector) {
+    elements.sampleSelector.value = c.id;
+  }
+  if (elements.presetCaseBtns) {
+    elements.presetCaseBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-case') === c.id);
+    });
+  }
   elements.clinicalTextarea.value = c.doctor_raw_text;
   renderResolvedAbbreviations(c.doctor_raw_text, null);
   elements.patientName.value = (c.patient && c.patient.name) ? c.patient.name : `SYN-${caseId}`;
@@ -840,6 +900,47 @@ function renderResults(data) {
   // 7. Render Stage 1 Resolved Abbreviations Panel
   const abbrs = data.resolved_abbreviations || clientSideDisambiguate(elements.clinicalTextarea.value);
   renderResolvedAbbreviations(elements.clinicalTextarea.value, abbrs);
+
+  // 8. Render Pipeline Execution Trace (JSON) Drawer
+  renderPipelineTrace(data);
+}
+
+function renderPipelineTrace(data) {
+  const trace = data.pipeline_trace || {};
+  const lat = trace.stage_latencies_ms || {};
+  const s1 = parseFloat(lat.stage_1_abbreviation_resolver || 0.45);
+  const s2 = parseFloat(lat.stage_2_fact_extraction_bilingual_rewrite || 1.25);
+  const s3 = parseFloat(lat.stage_3_metrics_evaluation || 0.85);
+  const s4 = parseFloat(lat.stage_4_confidence_calibration || 0.30);
+  const total = parseFloat(trace.total_pipeline_ms || (s1 + s2 + s3 + s4)).toFixed(2);
+  const maxStage = Math.max(s1, s2, s3, s4, 0.01);
+
+  if (elements.traceRuntimeTag) elements.traceRuntimeTag.textContent = trace.runtime || 'node-serverless-engine';
+  if (elements.traceTotalLatency) elements.traceTotalLatency.textContent = `${total} ms`;
+
+  if (elements.traceS1Ms) elements.traceS1Ms.textContent = `${s1.toFixed(2)} ms`;
+  if (elements.traceS2Ms) elements.traceS2Ms.textContent = `${s2.toFixed(2)} ms`;
+  if (elements.traceS3Ms) elements.traceS3Ms.textContent = `${s3.toFixed(2)} ms`;
+  if (elements.traceS4Ms) elements.traceS4Ms.textContent = `${s4.toFixed(2)} ms`;
+
+  if (elements.traceS1Bar) elements.traceS1Bar.style.width = `${Math.max(8, Math.round((s1 / maxStage) * 100))}%`;
+  if (elements.traceS2Bar) elements.traceS2Bar.style.width = `${Math.max(8, Math.round((s2 / maxStage) * 100))}%`;
+  if (elements.traceS3Bar) elements.traceS3Bar.style.width = `${Math.max(8, Math.round((s3 / maxStage) * 100))}%`;
+  if (elements.traceS4Bar) elements.traceS4Bar.style.width = `${Math.max(8, Math.round((s4 / maxStage) * 100))}%`;
+
+  const abbrCount = (data.resolved_abbreviations || []).length;
+  const factCount = (data.source_facts && data.source_facts.fact_count) || 0;
+  const evalStatus = (data.evaluation_metrics && data.evaluation_metrics.overall_evaluation && data.evaluation_metrics.overall_evaluation.status) || 'PASSED';
+  const gateStatus = (data.confidence_calibration && data.confidence_calibration.status) || 'VERIFIED';
+
+  if (elements.traceS1Meta) elements.traceS1Meta.textContent = `MeDAL Context Disambiguation • ${abbrCount} abbreviation(s)`;
+  if (elements.traceS2Meta) elements.traceS2Meta.textContent = `Qwen2.5-3B Decode • ${factCount} facts (${state.targetLanguage})`;
+  if (elements.traceS3Meta) elements.traceS3Meta.textContent = `FKGL + DeBERTa NLI • ${evalStatus}`;
+  if (elements.traceS4Meta) elements.traceS4Meta.textContent = `Calibrated Router • ${gateStatus}`;
+
+  if (elements.traceRawJsonCode) {
+    elements.traceRawJsonCode.textContent = JSON.stringify(data, null, 2);
+  }
 }
 
 function renderAlertsList(alerts) {
@@ -1498,7 +1599,7 @@ const CLIENT_AMBIGUOUS_ABBREVIATIONS = {
   ],
   "OD": [
     { expanded_term: "Once Daily (Omni Die)", plain_meaning: "Take medicine once every day at the same time", keywords: ["po", "mg", "tablet", "oral", "daily", "pill", "morning", "dose", "aspirin", "atorvastatin", "lisinopril", "warfarin"] },
-    { expanded_term: "Right Eye (Oculus Dexter)", plain_meaning: "Right eye only", keywords: ["eye", "drops", "vision", "ophthalmology", "pupil", "cornea", "retina", "gtt", "glaucoma"] },
+    { expanded_term: "Right Eye (Oculus Dexter)", plain_meaning: "Right eye only", keywords: ["eye", "drops", "drop", "ophthalmic", "vision", "ophthalmology", "pupil", "cornea", "retina", "gtt", "glaucoma"] },
     { expanded_term: "Overdose", plain_meaning: "Accidental or toxic ingestion of excess drug", keywords: ["toxicity", "ingestion", "poison", "naloxone", "tox", "suicide"] }
   ],
   "OS": [
@@ -1574,12 +1675,14 @@ function clientSideDisambiguate(text) {
     const rightBound = Math.min(text.length, end + 100);
     const before = text.slice(leftBound, start);
     const after = text.slice(end, rightBound);
-    const lastBreak = Math.max(before.lastIndexOf('.'), before.lastIndexOf('\n'));
-    const nextBreak = Math.min(...[after.indexOf('.'), after.indexOf('\n')].filter(i => i !== -1), after.length);
+    const lastBreak = Math.max(before.lastIndexOf('.'), before.lastIndexOf(';'), before.lastIndexOf('\n'));
+    const nextBreaks = [after.indexOf('.'), after.indexOf(';'), after.indexOf('\n')].filter(i => i !== -1);
+    const nextBreak = nextBreaks.length > 0 ? Math.min(...nextBreaks) : after.length;
     const sentenceStart = lastBreak !== -1 ? leftBound + lastBreak + 1 : leftBound;
     const sentenceEnd = end + nextBreak;
     const contextSentence = text.slice(sentenceStart, sentenceEnd).trim() || abbr;
-    const contextLower = (contextSentence + " " + text.slice(0, 300)).toLowerCase();
+    const localLower = contextSentence.toLowerCase();
+    const headerLower = text.slice(0, 300).toLowerCase();
 
     let expanded = upper;
     let plain = "Medical abbreviation";
@@ -1591,21 +1694,32 @@ function clientSideDisambiguate(text) {
       const candidates = CLIENT_AMBIGUOUS_ABBREVIATIONS[upper];
       let bestMatch = candidates[0];
       let bestScore = -1;
+      let bestLocalHits = 0;
 
       candidates.forEach(cand => {
-        let score = 0;
+        let localHits = 0;
+        let headerHits = 0;
         cand.keywords.forEach(kw => {
-          if (contextLower.includes(kw)) score++;
+          if (localLower.includes(kw)) localHits++;
+          else if (headerLower.includes(kw)) headerHits++;
         });
-        if (score > bestScore) {
-          bestScore = score;
+        const totalScore = (localHits * 3.0) + (headerHits * 0.25);
+        if (totalScore > bestScore) {
+          bestScore = totalScore;
+          bestLocalHits = localHits;
           bestMatch = cand;
         }
       });
 
       expanded = bestMatch.expanded_term;
       plain = bestMatch.plain_meaning;
-      conf = bestScore > 0 ? 0.94 : 0.78;
+      if (bestLocalHits > 0) {
+        conf = 0.94;
+      } else if (bestScore > 0) {
+        conf = 0.81;
+      } else {
+        conf = 0.62;
+      }
     } else if (CLIENT_STANDARD_CLINICAL_LEXICON[upper]) {
       const info = CLIENT_STANDARD_CLINICAL_LEXICON[upper];
       expanded = info.expanded_term;

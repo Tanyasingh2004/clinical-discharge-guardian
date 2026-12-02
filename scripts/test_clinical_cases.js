@@ -12,6 +12,7 @@ const {
   rewriteBilingualCarePlan,
   evaluateClinicalMetrics,
   calibrateConfidenceAndRouting,
+  runFullClinicalPipeline,
   clinicalSamples,
   ddiDatabase
 } = require('../lib/clinical-engine.js');
@@ -133,6 +134,34 @@ const calibOmit = calibrateConfidenceAndRouting(0.95, abbrList, metrics1.factual
 assert(calibOmit.hard_cap_applied === true, "Hard cap applied when clinical instruction is omitted.");
 assert(calibOmit.overall_confidence <= 0.65, `Confidence hard-capped at ${calibOmit.overall_confidence} (≤ 0.65 ceiling).`);
 assert(calibOmit.requires_human_review === true, "Escalated to human clinician reviewer.");
+
+// 10. Test Interview Demo Presets (MeDAL Edge Case, Dense Negations, Corrupted Note, & Trace Latency)
+console.log("\n--- Testing Interview Demo Cases & Pipeline Trace ---");
+const demoMedal = clinicalSamples.samples.find(s => s.id === 'DEMO-MEDAL-EDGE');
+const demoNeg = clinicalSamples.samples.find(s => s.id === 'DEMO-NEGATIONS');
+const demoCorrupt = clinicalSamples.samples.find(s => s.id === 'DEMO-CORRUPTED');
+assert(Boolean(demoMedal && demoNeg && demoCorrupt), "Loaded all interview demo presets (DEMO-MEDAL-EDGE, DEMO-NEGATIONS, DEMO-CORRUPTED).");
+
+const medalRes = runFullClinicalPipeline({ text: demoMedal.doctor_raw_text, target_language: 'Hindi' });
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'MS' && a.expanded_term === 'Mitral Stenosis'), "MeDAL Edge: Resolved cardiac MS -> Mitral Stenosis.");
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'MS' && a.expanded_term === 'Morphine Sulfate'), "MeDAL Edge: Resolved analgesic MS -> Morphine Sulfate.");
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'OD' && a.expanded_term.includes('Once Daily')), "MeDAL Edge: Resolved oral OD -> Once Daily.");
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'OD' && a.expanded_term.includes('Right Eye')), "MeDAL Edge: Resolved eye OD -> Right Eye.");
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'PE' && a.expanded_term === 'Pulmonary Embolism'), "MeDAL Edge: Resolved CTA PE -> Pulmonary Embolism.");
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'PE' && a.expanded_term === 'Physical Examination'), "MeDAL Edge: Resolved routine PE -> Physical Examination.");
+assert(medalRes.resolved_abbreviations.some(a => a.abbr === 'SOB' && a.expanded_term === 'Shortness of Breath'), "MeDAL Edge: Resolved SOB -> Shortness of Breath.");
+
+const negRes = runFullClinicalPipeline({ text: demoNeg.doctor_raw_text, target_language: 'Hindi' });
+assert(negRes.source_facts.negations_and_contraindications.some(n => n.toLowerCase().includes('potassium')), "Dense Negations: Extracted dynamic potassium 'Do NOT take' prohibition.");
+assert(negRes.source_facts.negations_and_contraindications.some(n => n.toLowerCase().includes('grapefruit')), "Dense Negations: Extracted grapefruit prohibition.");
+
+const corruptRes = runFullClinicalPipeline({ text: demoCorrupt.doctor_raw_text, target_language: 'Hindi', confidence_threshold: 0.80 });
+assert(corruptRes.confidence_calibration.requires_human_review === true, "Corrupted Note: Intentionally triggered Human Clinician Review escalation.");
+assert(corruptRes.confidence_calibration.overall_confidence <= 0.65, `Corrupted Note: Confidence hard-capped at ${corruptRes.confidence_calibration.overall_confidence} (≤ 0.65).`);
+
+assert(Boolean(medalRes.pipeline_trace && medalRes.pipeline_trace.stage_latencies_ms), "Pipeline Execution Trace includes per-stage latencies.");
+assert(typeof medalRes.pipeline_trace.stage_latencies_ms.stage_1_abbreviation_resolver === 'number', "Pipeline Trace records Stage 1 latency in ms.");
+assert(typeof medalRes.pipeline_trace.stage_latencies_ms.stage_4_confidence_calibration === 'number', "Pipeline Trace records Stage 4 latency in ms.");
 
 console.log("\n------------------------------------------------------------------");
 console.log(`Summary: ${passed}/${total} assertions passed (${Math.round((passed/total)*100)}% Success Rate).`);

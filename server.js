@@ -510,56 +510,8 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const payload = JSON.parse(body || '{}');
-        const rawClinicalText = payload.text || '';
-        const patientInfo = payload.patient || {};
-
-        // 1. Clinical Entity Extraction
-        const extracted = extractClinicalEntities(rawClinicalText);
-
-        // Merge any known conditions passed explicitly
-        const combinedConditions = Array.from(new Set([
-          ...(patientInfo.known_conditions || []),
-          ...extracted.conditions
-        ]));
-
-        const combinedAllergies = Array.from(new Set([
-          ...(patientInfo.allergies || []),
-          ...extracted.allergies
-        ]));
-
-        // 2. Interaction & Safety Guardian Evaluation
-        const safetyAssessment = evaluateInteractions(
-          extracted.medications,
-          combinedConditions,
-          combinedAllergies
-        );
-
-        // 3. Plain-Language Simplification
-        const plainLanguage = translateToPlainLanguage(rawClinicalText, patientInfo);
-
-        // 4. Construct Accessible Daily Schedule
-        const schedule = {
-          morning: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Morning'))),
-          afternoon: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Lunch') || t.includes('Midday'))),
-          evening: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Evening') || t.includes('Dinner'))),
-          bedtime: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Bedtime'))),
-          as_needed: extracted.medications.filter(m => m.schedule_times.some(t => t.includes('Needed')))
-        };
-
-        const responseData = {
-          success: true,
-          timestamp: new Date().toISOString(),
-          patient: {
-            name: patientInfo.name || "Patient",
-            age: patientInfo.age || 65,
-            conditions: combinedConditions,
-            allergies: combinedAllergies
-          },
-          extraction: extracted,
-          safety: safetyAssessment,
-          schedule: schedule,
-          plain_language_guide: plainLanguage
-        };
+        const { runFullClinicalPipeline } = require('./lib/clinical-engine.js');
+        const responseData = runFullClinicalPipeline(payload);
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(responseData));

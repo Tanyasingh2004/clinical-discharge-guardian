@@ -12,6 +12,7 @@ Implements the 6-stage clinical processing pipeline:
 import re
 import os
 import json
+import time
 from typing import Dict, List, Any, Optional, Tuple, Literal
 
 from backend.config import (
@@ -582,22 +583,26 @@ def run_clinical_discharge_pipeline(
     confidence_threshold: float = CONFIDENCE_THRESHOLD,
 ) -> Dict[str, Any]:
     """
-    Executes all 6 stages of the clinical NLP pipeline.
+    Executes all stages of the clinical NLP pipeline with per-stage latency trace.
     """
-    # Stage 1: Biomedical NER
+    total_start = time.perf_counter()
+
+    t0 = time.perf_counter()
     ner_data = extract_biomedical_entities(discharge_text)
-
-    # Stage 2: MeDAL Abbreviation Disambiguation with character spans & context
-    abbreviations = resolve_clinical_abbreviations(discharge_text)
-
-    # Stage 3: Deterministic DDI Safety
     ddi_data = evaluate_ddi_safety(
         ner_data["medications"],
         ner_data["conditions"],
         ner_data["allergies"],
     )
+    stage_0_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-    # Stage 4: Plain Language & Bilingual Rewriting
+    # Stage 1: MeDAL Abbreviation Disambiguation with character spans & context
+    t1 = time.perf_counter()
+    abbreviations = resolve_clinical_abbreviations(discharge_text)
+    stage_1_ms = round((time.perf_counter() - t1) * 1000.0, 2)
+
+    # Stage 2: Atomic Fact Extraction + Constrained Bilingual Rewriting
+    t2 = time.perf_counter()
     plain_plan = generate_plain_language_care_plan(
         ner_data["medications"],
         ddi_data["alerts"],
@@ -607,19 +612,21 @@ def run_clinical_discharge_pipeline(
         discharge_text=discharge_text,
         target_language=target_language,
     )
+    stage_2_ms = round((time.perf_counter() - t2) * 1000.0, 2)
 
-    # Stage 5: Live Clinical Evaluation Metrics (Readability, Factual Consistency, Instruction Omission)
+    # Stage 3: Live Clinical Evaluation Metrics (Readability, Factual Consistency, Instruction Omission)
+    t3 = time.perf_counter()
     metrics_eval = evaluate_clinical_metrics(
         source_text=discharge_text,
         simple_english=bilingual_plan.get("simple_english", {}),
         simple_indian_language=bilingual_plan.get("simple_indian_language", {}),
         source_facts=bilingual_plan.get("source_facts", {}),
     )
-
-    # Stage 5: NLI Factual Consistency Check
     nli_data = verify_factual_consistency_nli(discharge_text, plain_plan)
+    stage_3_ms = round((time.perf_counter() - t3) * 1000.0, 2)
 
-    # Stage 6: Confidence Calibration & Human Review Routing (Stage 4)
+    # Stage 4: Confidence Calibration & Human Review Routing
+    t4 = time.perf_counter()
     token_conf = bilingual_plan.get("generation_metrics", {}).get("overall_generation_confidence", 0.937)
     calibration_data = calibrate_confidence_and_routing(
         slm_token_confidence=token_conf,
@@ -628,6 +635,26 @@ def run_clinical_discharge_pipeline(
         instruction_omission_metrics=metrics_eval.get("instruction_omission", {}),
         confidence_threshold=confidence_threshold,
     )
+    stage_4_ms = round((time.perf_counter() - t4) * 1000.0, 2)
+    total_ms = round((time.perf_counter() - total_start) * 1000.0, 2)
+
+    pipeline_trace = {
+        "runtime": "python-fastapi-slm-backend",
+        "total_pipeline_ms": total_ms,
+        "stage_latencies_ms": {
+            "stage_0_ner_and_ddi": stage_0_ms,
+            "stage_1_abbreviation_resolver": stage_1_ms,
+            "stage_2_fact_extraction_bilingual_rewrite": stage_2_ms,
+            "stage_3_metrics_evaluation": stage_3_ms,
+            "stage_4_confidence_calibration": stage_4_ms,
+        },
+        "stages": [
+            {"id": "stage_1", "name": "Stage 1: Abbreviation Resolver (MeDAL)", "latency_ms": stage_1_ms, "model": SLM_MODEL_ID, "items_processed": len(abbreviations)},
+            {"id": "stage_2", "name": "Stage 2: Fact Extraction + Bilingual SLM Rewrite", "latency_ms": stage_2_ms, "model": SLM_MODEL_ID, "items_processed": bilingual_plan.get("source_facts", {}).get("fact_count", 0), "target_language": target_language},
+            {"id": "stage_3", "name": "Stage 3: Metrics Evaluation (FKGL / NLI / Omission)", "latency_ms": stage_3_ms, "model": NLI_MODEL_ID, "status": metrics_eval.get("overall_evaluation", {}).get("status")},
+            {"id": "stage_4", "name": "Stage 4: Confidence Calibration & Safety Gate", "latency_ms": stage_4_ms, "model": "Calibrated Safety Router", "decision": calibration_data.get("status")},
+        ],
+    }
 
     return {
         "status": "success",
@@ -644,4 +671,5 @@ def run_clinical_discharge_pipeline(
         "factual_consistency_nli": nli_data,
         "confidence_calibration": calibration_data,
         "safety_routing": calibration_data,
+        "pipeline_trace": pipeline_trace,
     }

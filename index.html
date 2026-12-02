@@ -249,50 +249,53 @@
       <div class="workspace-container-card">
         <div class="workspace-grid">
           
-          <!-- LEFT COLUMN: Input & Multimodal Ingestion -->
+          <!-- LEFT COLUMN: Clean SLM Input & Optional Multimodal Ingestion -->
           <section class="panel input-panel" aria-labelledby="input-heading">
             <div class="panel-header">
               <h2 id="input-heading" class="panel-title">
-                <span aria-hidden="true">📥</span> Clinical Discharge Input
+                <span aria-hidden="true">📥</span> Doctor's Discharge Notes (Text)
               </h2>
-              <span class="panel-tag">Multimodal Ingestion</span>
+              <span class="panel-tag">Live SLM Workspace</span>
             </div>
 
-            <!-- Sample Case Selector with Synthetic / De-Identified Label -->
-            <div class="form-group">
-              <label for="sample-selector" class="field-label">
-                <strong>Choose a Synthetic / De-Identified Clinical Case Study:</strong>
-              </label>
-              <select id="sample-selector" class="field-select">
-                <option value="">-- Select a Synthetic Clinical Case Study --</option>
-                <option value="CASE-01" selected>SYN-CASE-001: Cardiology - STEMI with Stent (Triple Therapy Bleed Risk) [SYNTHETIC]</option>
-                <option value="CASE-02">SYN-CASE-002: Geriatrics - Polypharmacy &amp; Sepsis with Kidney Impairment [SYNTHETIC]</option>
-                <option value="CASE-03">SYN-CASE-003: Pulmonology - Severe Asthma &amp; Pneumonia (Black Box Warnings) [SYNTHETIC]</option>
-                <option value="custom">✏️ Custom Synthetic Discharge Note / Scratchpad</option>
-              </select>
+            <!-- 4 Curated Synthetic Presets (Live Interview Demo Cases) -->
+            <div class="demo-presets-section" role="group" aria-label="Curated Synthetic Clinical Case Presets">
+              <div class="presets-header-row">
+                <span class="field-label"><strong>Quick-Load Synthetic Case Presets:</strong></span>
+                <span class="presets-sub-hint">Click any scenario to test pipeline behavior</span>
+              </div>
+              <div class="demo-presets-grid" id="demo-presets-grid">
+                <button type="button" class="preset-case-btn active" data-case="CASE-01">
+                  <span class="preset-badge-tag tag-green">High Confidence</span>
+                  <span class="preset-title">Case 1: Standard Cardiology Discharge</span>
+                  <span class="preset-desc">Clean bilingual Hindi/Bengali rewrite &amp; DDI check</span>
+                </button>
+                <button type="button" class="preset-case-btn" data-case="DEMO-MEDAL-EDGE">
+                  <span class="preset-badge-tag tag-blue">MeDAL Polysemy</span>
+                  <span class="preset-title">Case 2: Ambiguous Abbreviations (MeDAL Edge Case)</span>
+                  <span class="preset-desc">Tests MS, OD, PE, SOB multi-sense disambiguation</span>
+                </button>
+                <button type="button" class="preset-case-btn" data-case="DEMO-NEGATIONS">
+                  <span class="preset-badge-tag tag-purple">Fact Preservation</span>
+                  <span class="preset-title">Case 3: Dense Polypharmacy &amp; Negations</span>
+                  <span class="preset-desc">Strict preservation of "Do NOT take" warnings</span>
+                </button>
+                <button type="button" class="preset-case-btn" data-case="DEMO-CORRUPTED">
+                  <span class="preset-badge-tag tag-amber">Human Escalation</span>
+                  <span class="preset-title">Case 4: Incomplete / Corrupted Note</span>
+                  <span class="preset-desc">Triggers low confidence &rarr; Clinician Review Lock</span>
+                </button>
+              </div>
             </div>
 
-            <!-- Multimodal Ingestion Tabs -->
-            <div class="multimodal-tabs" role="tablist" aria-label="Input Modality">
-              <button class="tab-btn active" role="tab" aria-selected="true" id="tab-text" data-target="view-text">
-                ✍️ Doctor's Notes (Text)
-              </button>
-              <button class="tab-btn" role="tab" aria-selected="false" id="tab-ocr" data-target="view-ocr">
-                📷 Scan / OCR Photo
-              </button>
-              <button class="tab-btn" role="tab" aria-selected="false" id="tab-voice" data-target="view-voice">
-                🎙️ Speech Dictation
-              </button>
-            </div>
-
-            <!-- Modality 1: Raw Text Input -->
-            <div id="view-text" class="tab-content active" role="tabpanel" aria-labelledby="tab-text">
+            <!-- Primary Immediately Visible Text Input -->
+            <div id="view-text" class="primary-text-input-block">
               <div class="form-group">
                 <div class="field-header">
-                  <label for="clinical-textarea" class="field-label">Physician Discharge Summary Text:</label>
-                  <button id="btn-clear-text" class="text-btn" type="button">Clear Text</button>
+                  <label for="clinical-textarea" class="field-label"><strong>Doctor's Discharge Notes (Text):</strong></label>
+                  <button id="btn-clear-text" class="text-btn btn-clear-compact" type="button">Clear</button>
                 </div>
-                <textarea id="clinical-textarea" class="clinical-input" rows="11" spellcheck="false" placeholder="Paste or type synthetic clinical discharge summary here...">[SYNTHETIC / DE-IDENTIFIED SAMPLE]
+                <textarea id="clinical-textarea" class="clinical-input" rows="10" spellcheck="false" placeholder="Paste any arbitrary discharge note">[SYNTHETIC / DE-IDENTIFIED SAMPLE]
 DISCHARGE SUMMARY
 SYNTHETIC PATIENT ID: SYN-CASE-001 | AGE: 68 | SYNTHETIC RECORD #89210-CRD
 ADMIT DIAGNOSIS: Acute STEMI s/p emergency PCI with drug-eluting stent (DES) to proximal LAD.
@@ -312,45 +315,63 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
               </div>
             </div>
 
-            <!-- Modality 2: OCR & Camera Upload -->
-            <div id="view-ocr" class="tab-content" role="tabpanel" aria-labelledby="tab-ocr" hidden>
-              <div class="upload-dropzone" id="dropzone">
-                <div class="dropzone-icon" aria-hidden="true">📸</div>
-                <p class="dropzone-prompt"><strong>Drag &amp; Drop</strong> scanned discharge paper or pill bottle photo</p>
-                <p class="dropzone-sub">PNG, JPG, WebP supported with high-contrast edge detection.</p>
-                <input type="file" id="file-input" accept="image/*" class="visually-hidden">
-                <div class="dropzone-actions">
-                  <button type="button" class="btn-secondary" onclick="document.getElementById('file-input').click()">
-                    📂 Browse Files
+            <!-- Secondary Collapsed Accordion: Optional Multimodal Input (Scan / OCR & Voice Dictation) -->
+            <details class="optional-multimodal-accordion" id="optional-multimodal-accordion">
+              <summary class="details-summary multimodal-summary">
+                <strong>📎 Optional Multimodal Input</strong>
+                <span class="summary-sub">(Scan / OCR Photo &amp; Voice Dictation)</span>
+              </summary>
+              <div class="multimodal-accordion-body">
+                <div class="multimodal-tabs" role="tablist" aria-label="Optional Input Modality">
+                  <button class="tab-btn active" role="tab" aria-selected="true" id="tab-ocr" data-target="view-ocr" type="button">
+                    📷 Scan / OCR Photo
                   </button>
-                  <button type="button" class="btn-secondary" id="btn-load-sample-rx">
-                    🧪 Load Sample Prescription Scan
+                  <button class="tab-btn" role="tab" aria-selected="false" id="tab-voice" data-target="view-voice" type="button">
+                    🎙️ Voice Dictation
                   </button>
                 </div>
-              </div>
-              <div id="ocr-preview-container" class="ocr-preview" hidden>
-                <img id="ocr-image-preview" alt="Uploaded clinical document preview">
-                <div class="ocr-status" id="ocr-status">
-                  <span class="pulse-dot" aria-hidden="true"></span> Extracting clinical tokens via Vision Engine...
-                </div>
-              </div>
-            </div>
 
-            <!-- Modality 3: Speech Dictation -->
-            <div id="view-voice" class="tab-content" role="tabpanel" aria-labelledby="tab-voice" hidden>
-              <div class="voice-ingest-card">
-                <button id="btn-mic-toggle" class="mic-pulse-btn" aria-pressed="false" aria-label="Start Voice Recording">
-                  🎙️
-                </button>
-                <p id="mic-status-text" class="mic-caption">Click to start hands-free voice dictation</p>
-                <div class="voice-transcript-box">
-                  <label for="live-speech-transcript" class="field-label">Live Spoken Transcript:</label>
-                  <div id="live-speech-transcript" class="live-transcript" tabindex="0" role="textbox" aria-readonly="true">
-                    Voice transcript will appear here in real-time...
+                <!-- Optional Modality 1: OCR & Camera Upload -->
+                <div id="view-ocr" class="tab-content active" role="tabpanel" aria-labelledby="tab-ocr">
+                  <div class="upload-dropzone" id="dropzone">
+                    <div class="dropzone-icon" aria-hidden="true">📸</div>
+                    <p class="dropzone-prompt"><strong>Drag &amp; Drop</strong> scanned discharge paper or pill bottle photo</p>
+                    <p class="dropzone-sub">PNG, JPG, WebP supported with high-contrast edge detection.</p>
+                    <input type="file" id="file-input" accept="image/*" class="visually-hidden">
+                    <div class="dropzone-actions">
+                      <button type="button" class="btn-secondary" onclick="document.getElementById('file-input').click()">
+                        📂 Browse Files
+                      </button>
+                      <button type="button" class="btn-secondary" id="btn-load-sample-rx">
+                        🧪 Load Sample Prescription Scan
+                      </button>
+                    </div>
+                  </div>
+                  <div id="ocr-preview-container" class="ocr-preview" hidden>
+                    <img id="ocr-image-preview" alt="Uploaded clinical document preview">
+                    <div class="ocr-status" id="ocr-status">
+                      <span class="pulse-dot" aria-hidden="true"></span> Extracting clinical tokens via Vision Engine...
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Optional Modality 2: Speech Dictation -->
+                <div id="view-voice" class="tab-content" role="tabpanel" aria-labelledby="tab-voice" hidden>
+                  <div class="voice-ingest-card">
+                    <button id="btn-mic-toggle" class="mic-pulse-btn" aria-pressed="false" aria-label="Start Voice Recording" type="button">
+                      🎙️
+                    </button>
+                    <p id="mic-status-text" class="mic-caption">Click to start hands-free voice dictation</p>
+                    <div class="voice-transcript-box">
+                      <label for="live-speech-transcript" class="field-label">Live Spoken Transcript:</label>
+                      <div id="live-speech-transcript" class="live-transcript" tabindex="0" role="textbox" aria-readonly="true">
+                        Voice transcript will appear here in real-time...
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </details>
 
             <!-- ==========================================================
                  STAGE 1: RESOLVED ABBREVIATIONS PANEL (MeDAL DISAMBIGUATION)
@@ -841,6 +862,75 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
                 </div>
               </div>
             </div>
+
+            <!-- ==========================================================
+                 STAGE 5 / INTERVIEW TRACE: PIPELINE EXECUTION TRACE (JSON) DRAWER
+                 ========================================================== -->
+            <details class="pipeline-trace-drawer" id="pipeline-trace-drawer">
+              <summary class="trace-drawer-summary">
+                <div class="trace-summary-left">
+                  <span class="trace-icon" aria-hidden="true">⚡</span>
+                  <div>
+                    <span class="trace-title">Pipeline Execution Trace (JSON)</span>
+                    <span class="trace-subtitle">Stage-by-stage SLM latency breakdown &amp; inspectable raw inference payload</span>
+                  </div>
+                </div>
+                <div class="trace-summary-right">
+                  <span class="trace-runtime-pill" id="trace-runtime-tag">node-serverless-engine</span>
+                  <span class="trace-total-pill" id="trace-total-latency">0.00 ms</span>
+                </div>
+              </summary>
+
+              <div class="trace-drawer-body">
+                <!-- Per-stage latency telemetry strip -->
+                <div class="trace-latencies-grid">
+                  <div class="trace-stage-box">
+                    <div class="trace-stage-top">
+                      <span class="trace-stage-label">Stage 1: Abbreviation Resolver</span>
+                      <span class="trace-stage-ms" id="trace-s1-ms">0.00 ms</span>
+                    </div>
+                    <div class="trace-stage-bar"><div class="trace-stage-fill fill-blue" id="trace-s1-bar" style="width: 25%;"></div></div>
+                    <span class="trace-stage-meta" id="trace-s1-meta">MeDAL Context Disambiguation</span>
+                  </div>
+
+                  <div class="trace-stage-box">
+                    <div class="trace-stage-top">
+                      <span class="trace-stage-label">Stage 2: Fact Extraction + Bilingual Rewrite</span>
+                      <span class="trace-stage-ms" id="trace-s2-ms">0.00 ms</span>
+                    </div>
+                    <div class="trace-stage-bar"><div class="trace-stage-fill fill-emerald" id="trace-s2-bar" style="width: 45%;"></div></div>
+                    <span class="trace-stage-meta" id="trace-s2-meta">Qwen2.5-3B Constrained Decode</span>
+                  </div>
+
+                  <div class="trace-stage-box">
+                    <div class="trace-stage-top">
+                      <span class="trace-stage-label">Stage 3: Metrics Evaluation</span>
+                      <span class="trace-stage-ms" id="trace-s3-ms">0.00 ms</span>
+                    </div>
+                    <div class="trace-stage-bar"><div class="trace-stage-fill fill-cyan" id="trace-s3-bar" style="width: 20%;"></div></div>
+                    <span class="trace-stage-meta" id="trace-s3-meta">FKGL + DeBERTa NLI + Omission</span>
+                  </div>
+
+                  <div class="trace-stage-box">
+                    <div class="trace-stage-top">
+                      <span class="trace-stage-label">Stage 4: Confidence Calibration</span>
+                      <span class="trace-stage-ms" id="trace-s4-ms">0.00 ms</span>
+                    </div>
+                    <div class="trace-stage-bar"><div class="trace-stage-fill fill-purple" id="trace-s4-bar" style="width: 10%;"></div></div>
+                    <span class="trace-stage-meta" id="trace-s4-meta">Calibrated Safety Gate Routing</span>
+                  </div>
+                </div>
+
+                <!-- Expandable Raw JSON Payload -->
+                <details class="trace-raw-json-details" id="trace-raw-json-details">
+                  <summary class="trace-raw-summary">
+                    <span>🔍 Expand Full Raw JSON Payload (Pipeline Output &amp; Model Decisions)</span>
+                    <button type="button" class="btn-copy-trace" id="btn-copy-trace-json">📋 Copy JSON</button>
+                  </summary>
+                  <pre class="trace-json-pre"><code id="trace-raw-json-code">Run analysis to inspect raw pipeline JSON payload...</code></pre>
+                </details>
+              </div>
+            </details>
 
           </section>
         </div>
