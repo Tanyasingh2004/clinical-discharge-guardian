@@ -503,6 +503,21 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && pathname === '/api/benchmarks') {
+    const { getBenchmarksSummary } = require('./lib/clinical-engine.js');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(getBenchmarksSummary()));
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/test-set') {
+    const { getTestSetItems } = require('./lib/clinical-engine.js');
+    const q = parsedUrl.query || {};
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(getTestSetItems(q.category || 'All', q.q || '')));
+    return;
+  }
+
   // Analyze Discharge Summary (Full Multimodal & Clinical Safety Evaluation)
   if (req.method === 'POST' && pathname === '/api/analyze') {
     let body = '';

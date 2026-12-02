@@ -175,6 +175,20 @@ const elements = {
   traceRawJsonCode: document.getElementById('trace-raw-json-code'),
   btnCopyTraceJson: document.getElementById('btn-copy-trace-json'),
 
+  // Evaluation & Benchmarks Sections A, B, C
+  medalBenchmarkTbody: document.getElementById('medal-benchmark-tbody'),
+  benchMeanFkReduction: document.getElementById('bench-mean-fk-reduction'),
+  benchFkRange: document.getElementById('bench-fk-range'),
+  benchMeanConsistency: document.getElementById('bench-mean-consistency'),
+  benchOmissionRate: document.getElementById('bench-omission-rate'),
+  benchPreservationSub: document.getElementById('bench-preservation-sub'),
+  benchRoutingPr: document.getElementById('bench-routing-pr'),
+  benchRoutingSub: document.getElementById('bench-routing-sub'),
+  explorerCountLabel: document.getElementById('explorer-count-label'),
+  testExplorerSearch: document.getElementById('test-explorer-search'),
+  explorerFilterBtns: document.querySelectorAll('.explorer-filter-btn'),
+  testExplorerTbody: document.getElementById('test-explorer-tbody'),
+
   // Chatbot
   chatMessages: document.getElementById('chat-messages'),
   chatUserInput: document.getElementById('chat-user-input'),
@@ -192,6 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupModalityTabs();
   setupOCR();
   setupChat();
+  setupEvaluationBenchmarks();
   await loadSampleCases();
   loadInitialCase('CASE-01');
 });
@@ -2120,4 +2135,206 @@ function signOffVerifiedCarePlan() {
   }
   closeClinicianReviewerModal();
   announceToScreenReader('Care plan approved and released by clinician reviewer.');
+}
+
+/* ==========================================================================
+   Evaluation & Benchmarks (Sections A, B, C & 100-Item Explorer)
+   ========================================================================== */
+const benchmarkState = {
+  items: [],
+  activeCategory: 'All',
+  searchQuery: ''
+};
+
+async function setupEvaluationBenchmarks() {
+  if (!elements.testExplorerTbody) return;
+
+  if (elements.explorerFilterBtns && elements.explorerFilterBtns.length) {
+    elements.explorerFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        benchmarkState.activeCategory = btn.getAttribute('data-category') || 'All';
+        elements.explorerFilterBtns.forEach(b => {
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', isMatch);
+        });
+        renderTestSetExplorer();
+      });
+    });
+  }
+
+  if (elements.testExplorerSearch) {
+    elements.testExplorerSearch.addEventListener('input', (e) => {
+      benchmarkState.searchQuery = e.target.value || '';
+      renderTestSetExplorer();
+    });
+  }
+
+  try {
+    const [benchRes, testSetRes] = await Promise.all([
+      fetch('/api/benchmarks'),
+      fetch('/api/test-set')
+    ]);
+
+    if (benchRes.ok) {
+      const benchData = await benchRes.json();
+      renderBenchmarksSectionAB(benchData);
+    }
+    if (testSetRes.ok) {
+      const testData = await testSetRes.json();
+      benchmarkState.items = testData.items || [];
+      renderTestSetExplorer();
+    }
+  } catch (err) {
+    console.error('Error loading evaluation benchmarks:', err);
+  }
+}
+
+function renderBenchmarksSectionAB(benchData) {
+  if (elements.medalBenchmarkTbody && Array.isArray(benchData.medal_benchmark_table)) {
+    elements.medalBenchmarkTbody.innerHTML = benchData.medal_benchmark_table.map(row => `
+      <tr class="${row.is_ours ? 'row-careguardian' : ''}">
+        <td>
+          <strong>${escapeHtml(row.model)}</strong><br>
+          <span style="font-size: 0.72rem; color: ${row.is_ours ? '#fecdd3' : 'var(--text-faint)'};">${escapeHtml(row.role)}</span>
+        </td>
+        <td><span class="${row.is_ours ? 'badge-winner' : ''}">${row.accuracy_pct}%</span></td>
+        <td>${escapeHtml(row.parameter_size)}</td>
+        <td><span class="${row.local_offline.startsWith('Yes') ? 'badge-winner' : (row.local_offline.startsWith('No') ? 'badge-danger' : '')}">${escapeHtml(row.local_offline)}</span></td>
+        <td><span class="${row.is_ours ? 'badge-winner' : ''}">${row.inference_latency_ms} ms</span></td>
+      </tr>
+    `).join('');
+  }
+
+  const sum = benchData.calibration_and_rewrite_summary;
+  if (!sum) return;
+
+  if (elements.benchMeanFkReduction && sum.mean_readability_reduction) {
+    elements.benchMeanFkReduction.textContent = `-${sum.mean_readability_reduction.grade_reduction} Grades`;
+  }
+  if (elements.benchFkRange && sum.mean_readability_reduction) {
+    elements.benchFkRange.textContent = `Grade ${sum.mean_readability_reduction.source_fk_grade} → Grade ${sum.mean_readability_reduction.rewritten_fk_grade} Universal Literacy`;
+  }
+  if (elements.benchMeanConsistency) {
+    elements.benchMeanConsistency.textContent = `${sum.mean_factual_consistency_pct}%`;
+  }
+  if (elements.benchOmissionRate) {
+    elements.benchOmissionRate.textContent = `${sum.instruction_omission_rate_pct}%`;
+  }
+  if (elements.benchPreservationSub) {
+    elements.benchPreservationSub.textContent = `${sum.fact_preservation_pct}% atomic fact preservation rate`;
+  }
+  if (elements.benchRoutingPr && sum.human_review_routing) {
+    elements.benchRoutingPr.textContent = `P ${sum.human_review_routing.precision_pct}% / R ${sum.human_review_routing.recall_pct}%`;
+  }
+  if (elements.benchRoutingSub && sum.human_review_routing) {
+    elements.benchRoutingSub.textContent = `${sum.human_review_routing.documented_failure_cases_caught}/${sum.human_review_routing.documented_failure_cases_total} documented failures escalated cleanly`;
+  }
+}
+
+function renderTestSetExplorer() {
+  if (!elements.testExplorerTbody) return;
+  const q = benchmarkState.searchQuery.trim().toLowerCase();
+  const cat = benchmarkState.activeCategory;
+
+  const filtered = benchmarkState.items.filter(item => {
+    if (cat !== 'All' && item.category !== cat) return false;
+    if (!q) return true;
+    const hay = `${item.id} ${item.category} ${item.sub_domain} ${item.input_text} ${item.known_failure_mode || ''}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (elements.explorerCountLabel) {
+    elements.explorerCountLabel.textContent = `Showing ${filtered.length} of ${benchmarkState.items.length} synthetic evaluation items (Filter: ${cat})`;
+  }
+
+  if (filtered.length === 0) {
+    elements.testExplorerTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 1.5rem; color: var(--text-faint);">No matching test set items found.</td></tr>';
+    return;
+  }
+
+  elements.testExplorerTbody.innerHTML = filtered.map(item => {
+    const abbrsHtml = (item.expected_abbreviations || [])
+      .map(a => `<div><code>${escapeHtml(a.abbr)}</code> → ${escapeHtml(a.expanded_term)}</div>`)
+      .join('');
+    const meds = (item.ground_truth_facts && item.ground_truth_facts.medications) || [];
+    const negs = (item.ground_truth_facts && item.ground_truth_facts.negations) || [];
+    const factsHtml = `
+      ${abbrsHtml}
+      ${meds.length ? `<div class="benchmark-sub"><strong>Meds:</strong> ${escapeHtml(meds.join(', '))}</div>` : ''}
+      ${negs.length ? `<div class="benchmark-sub"><strong>Negations:</strong> ${escapeHtml(negs.join('; '))}</div>` : ''}
+    `;
+
+    const routingHtml = item.known_failure_mode
+      ? `<span class="badge-danger" style="display:inline-block; white-space:normal;">${escapeHtml(item.known_failure_mode)}</span>`
+      : `<span class="badge-winner">${escapeHtml(item.expected_routing)}</span>`;
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHtml(item.id)}</strong>
+          <div class="benchmark-sub">${escapeHtml(item.category)}</div>
+          <div class="benchmark-sub">${escapeHtml(item.sub_domain)} • ${escapeHtml(item.target_language || 'Hindi')}</div>
+        </td>
+        <td class="explorer-input-cell">${escapeHtml(item.input_text)}</td>
+        <td>${factsHtml || '<span class="benchmark-sub">Baseline clinical ground truth</span>'}</td>
+        <td>${routingHtml}</td>
+        <td>
+          <button type="button" class="btn-load-run-item" data-test-id="${escapeHtml(item.id)}">
+            ▶ Load &amp; Run in Workspace
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  elements.testExplorerTbody.querySelectorAll('.btn-load-run-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-test-id');
+      const item = benchmarkState.items.find(x => x.id === id);
+      if (item) loadTestItemIntoWorkspace(item);
+    });
+  });
+}
+
+function loadTestItemIntoWorkspace(item) {
+  if (!item || !elements.clinicalTextarea) return;
+
+  if (elements.presetCaseBtns) {
+    elements.presetCaseBtns.forEach(b => b.classList.remove('active'));
+  }
+
+  elements.clinicalTextarea.value = item.input_text;
+  if (elements.patientName) {
+    elements.patientName.value = `${item.id} (${item.sub_domain})`;
+  }
+  if (elements.patientConditions) {
+    elements.patientConditions.value = item.sub_domain || 'Synthetic Evaluation Item';
+  }
+  if (elements.patientAllergies) {
+    elements.patientAllergies.value = item.known_failure_mode ? 'Corrupted / Unverified' : 'None documented';
+  }
+
+  if (item.target_language && (item.target_language === 'Hindi' || item.target_language === 'Bengali')) {
+    state.targetLanguage = item.target_language;
+    const isHindi = item.target_language === 'Hindi';
+    if (elements.btnLangHindi) elements.btnLangHindi.classList.toggle('active', isHindi);
+    if (elements.btnLangBengali) elements.btnLangBengali.classList.toggle('active', !isHindi);
+    if (elements.indianPlanLangBadge) {
+      elements.indianPlanLangBadge.textContent = isHindi ? 'Hindi (हिन्दी) • Devanagari' : 'Bengali (বাংলা) • Bengali Script';
+    }
+    if (elements.indianPlanTitle) {
+      elements.indianPlanTitle.textContent = isHindi ? 'Simple Hindi Instructions' : 'Simple Bengali Instructions';
+    }
+  }
+
+  renderResolvedAbbreviations(item.input_text, null);
+
+  const wsEl = document.getElementById('workspace');
+  if (wsEl && wsEl.scrollIntoView) {
+    wsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  runAnalysis();
+  announceToScreenReader(`Loaded ${item.id} into SLM Workspace and initiated analysis.`);
 }

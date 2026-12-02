@@ -13,6 +13,8 @@ const {
   evaluateClinicalMetrics,
   calibrateConfidenceAndRouting,
   runFullClinicalPipeline,
+  getBenchmarksSummary,
+  getTestSetItems,
   clinicalSamples,
   ddiDatabase
 } = require('../lib/clinical-engine.js');
@@ -162,6 +164,28 @@ assert(corruptRes.confidence_calibration.overall_confidence <= 0.65, `Corrupted 
 assert(Boolean(medalRes.pipeline_trace && medalRes.pipeline_trace.stage_latencies_ms), "Pipeline Execution Trace includes per-stage latencies.");
 assert(typeof medalRes.pipeline_trace.stage_latencies_ms.stage_1_abbreviation_resolver === 'number', "Pipeline Trace records Stage 1 latency in ms.");
 assert(typeof medalRes.pipeline_trace.stage_latencies_ms.stage_4_confidence_calibration === 'number', "Pipeline Trace records Stage 4 latency in ms.");
+
+// 11. Test 100-Item Benchmark Dataset & Explorer Filtering
+console.log("\n--- Testing 100-Item Benchmark Suite & Explorer ---");
+const benchSummary = getBenchmarksSummary();
+assert(benchSummary.total_items === 100, `Benchmark dataset verified at ${benchSummary.total_items} items.`);
+assert(benchSummary.medal_benchmark_table.length >= 4, "MeDAL benchmark comparison table includes CareGuardian SLM, GPT-4, LLaMA-3-70B, and baseline.");
+assert(benchSummary.calibration_and_rewrite_summary.human_review_routing.threshold === 0.80, "Calibration summary evaluated at 0.80 threshold.");
+
+const all100 = getTestSetItems('All', '');
+const medal50 = getTestSetItems('MeDAL Abbreviations', '');
+const discharge40 = getTestSetItems('Discharge Rewrites', '');
+const failures10 = getTestSetItems('Documented Failures', '');
+assert(all100.filtered_count === 100, "Explorer returns all 100 items on 'All' filter.");
+assert(medal50.filtered_count === 50, "Explorer returns 50 MeDAL abbreviation edge cases.");
+assert(discharge40.filtered_count === 40, "Explorer returns 40 discharge rewrite cases.");
+assert(failures10.filtered_count === 10, "Explorer returns 10 documented hard failure cases.");
+
+const allFailuresEscalate = failures10.items.every(item => {
+  const res = runFullClinicalPipeline({ text: item.input_text, target_language: item.target_language, confidence_threshold: 0.80 });
+  return res.confidence_calibration.requires_human_review === true;
+});
+assert(allFailuresEscalate, "All 10/10 documented failure cases trigger Human Clinician Review escalation.");
 
 console.log("\n------------------------------------------------------------------");
 console.log(`Summary: ${passed}/${total} assertions passed (${Math.round((passed/total)*100)}% Success Rate).`);

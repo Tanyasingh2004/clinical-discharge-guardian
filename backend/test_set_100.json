@@ -1,0 +1,2986 @@
+{
+  "dataset_name": "CareGuardian-100 Synthetic & Open Clinical Evaluation Suite",
+  "version": "2.4.0",
+  "total_items": 100,
+  "breakdown": {
+    "medal_abbreviations": 50,
+    "discharge_rewrites": 40,
+    "documented_failures": 10
+  },
+  "items": [
+    {
+      "id": "MEDAL-001",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-001 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nTransthoracic echo shows moderate MS with calcified valve leaflets and left atrial enlargement. Start Metoprolol 25 mg PO BID.",
+      "expected_abbreviations": [
+        {
+          "abbr": "MS",
+          "expanded_term": "Mitral Stenosis"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-002",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Neurology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-002 | DOMAIN: Neurology (Cohort A (Primary Sense))\nMRI brain confirms relapsing-remitting MS lesions with optic neuritis. Continue neurology follow-up in 2 weeks.",
+      "expected_abbreviations": [
+        {
+          "abbr": "MS",
+          "expanded_term": "Multiple Sclerosis"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-003",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Analgesia",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-003 | DOMAIN: Analgesia (Cohort A (Primary Sense))\nAdminister MS 2 mg IV Q4H PRN severe postoperative breakthrough pain prior to discharge.",
+      "expected_abbreviations": [
+        {
+          "abbr": "MS",
+          "expanded_term": "Morphine Sulfate"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-004",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-004 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nDischarge medication: Aspirin 81 mg PO OD indefinitely following coronary stent placement.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OD",
+          "expanded_term": "Once Daily (Omni Die)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-005",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Ophthalmology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-005 | DOMAIN: Ophthalmology (Cohort A (Primary Sense))\nInstill Timolol 0.5% ophthalmic solution 1 drop into OD BID for open-angle glaucoma pressure control.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OD",
+          "expanded_term": "Right Eye (Oculus Dexter)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-006",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Toxicology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-006 | DOMAIN: Toxicology (Cohort A (Primary Sense))\nMonitor after accidental acetaminophen OD ingestion; repeat hepatic enzyme panel in 48 hours.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OD",
+          "expanded_term": "Overdose"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-007",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pulmonology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-007 | DOMAIN: Pulmonology (Cohort A (Primary Sense))\nCTA chest performed for acute pleuritic chest pain and elevated D-dimer to rule out PE; anticoagulation initiated.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PE",
+          "expanded_term": "Pulmonary Embolism"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-008",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "General Exam",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-008 | DOMAIN: General Exam (Cohort A (Primary Sense))\nDischarge PE demonstrates clear lung fields bilaterally, regular heart rate without murmurs, and zero peripheral edema.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PE",
+          "expanded_term": "Physical Examination"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-009",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pulmonology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-009 | DOMAIN: Pulmonology (Cohort A (Primary Sense))\nChest X-ray shows small right-sided PE post thoracentesis with dullness at the lung base.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PE",
+          "expanded_term": "Pleural Effusion"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-010",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pulmonology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-010 | DOMAIN: Pulmonology (Cohort A (Primary Sense))\nCall 911 immediately if you experience worsening SOB, wheezing, or oxygen saturation dropping below 90%.",
+      "expected_abbreviations": [
+        {
+          "abbr": "SOB",
+          "expanded_term": "Shortness of Breath"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-011",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Rehab / PT",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-011 | DOMAIN: Rehab / PT (Cohort A (Primary Sense))\nPhysical therapy notes patient tolerated sitting at SOB dangling legs for 15 minutes prior to ambulation.",
+      "expected_abbreviations": [
+        {
+          "abbr": "SOB",
+          "expanded_term": "Side of Bed"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-012",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-012 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nContinue ASA 81 mg PO QD indefinitely alongside Clopidogrel 75 mg PO QD for DES antiplatelet protection.",
+      "expected_abbreviations": [
+        {
+          "abbr": "ASA",
+          "expanded_term": "Aspirin (Acetylsalicylic Acid)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-013",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Anesthesia",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-013 | DOMAIN: Anesthesia (Cohort A (Primary Sense))\nPre-operative anesthesia evaluation documented ASA Class III surgical fitness status prior to cholecystectomy.",
+      "expected_abbreviations": [
+        {
+          "abbr": "ASA",
+          "expanded_term": "ASA Physical Status Classification"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-014",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Endocrinology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-014 | DOMAIN: Endocrinology (Cohort A (Primary Sense))\nUncontrolled Type 2 DM with fasting blood glucose 194 mg/dL and HbA1c 8.4%; continue Metformin 500 mg PO BID.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-015",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Rheumatology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-015 | DOMAIN: Rheumatology (Cohort A (Primary Sense))\nDermatology biopsy for heliotrope eyelid rash and proximal muscle weakness confirms active DM myositis.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Dermatomyositis"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-016",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Ophthalmology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-016 | DOMAIN: Ophthalmology (Cohort A (Primary Sense))\nInstill Latanoprost 0.005% eye drops 1 drop in OS QHS at bedtime to protect left eye vision.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OS",
+          "expanded_term": "Left Eye (Oculus Sinister)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-017",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Oncology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-017 | DOMAIN: Oncology (Cohort A (Primary Sense))\nFollow-up oncology summary tracks 24-month OS and progression-free interval after adjuvant chemotherapy.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OS",
+          "expanded_term": "Overall Survival"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-018",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-018 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nAdmitted with acute anterior STEMI treated via emergency primary PCI with DES to proximal LAD.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-019",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-019 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nPatient discharged after acute decompensated CHF exacerbation; take Furosemide 40 mg PO QD and weigh daily.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-020",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Nephrology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-020 | DOMAIN: Nephrology (Cohort A (Primary Sense))\nStage 3b CKD with baseline eGFR 34 mL/min and serum Cr 1.8 mg/dL; avoid all NSAID pain pills.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [
+          "Avoid unprescribed NSAIDs"
+        ],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-021",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-021 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nEssential HTN improved on Lisinopril 10 mg PO QD; log morning blood pressure readings daily.",
+      "expected_abbreviations": [
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-022",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-022 | DOMAIN: Cardiology (Cohort A (Primary Sense))\nTake Atorvastatin 80 mg PO QHS every night at bedtime; avoid all grapefruit juice.",
+      "expected_abbreviations": [
+        {
+          "abbr": "QHS",
+          "expanded_term": "Quaque Hora Somni (At Bedtime)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-023",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pharmacy",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-023 | DOMAIN: Pharmacy (Cohort A (Primary Sense))\nTake Ciprofloxacin 500 mg PO BID every 12 hours for 7 days until antibiotic course completes.",
+      "expected_abbreviations": [
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-024",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pharmacy",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-024 | DOMAIN: Pharmacy (Cohort A (Primary Sense))\nAmbulate gently TID around home and continue Calcium Carbonate 500 mg TID spaced 4h from Levothyroxine.",
+      "expected_abbreviations": [
+        {
+          "abbr": "TID",
+          "expanded_term": "Ter In Die (Three Times Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-025",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pharmacy",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-025 | DOMAIN: Pharmacy (Cohort A (Primary Sense))\nUse Albuterol HFA 2 puffs inhaled PRN wheezing or acute shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PRN",
+          "expanded_term": "Pro Re Nata (As Needed)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-026",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-026 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Transthoracic echo shows moderate MS with calcified valve leaflets and left atrial enlargement. Start Metoprolol 25 mg PO BID. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "MS",
+          "expanded_term": "Mitral Stenosis"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-027",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Neurology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-027 | CONTEXT VARIATION\nClinical Note Extract (Neurology): MRI brain confirms relapsing-remitting MS lesions with optic neuritis. Continue neurology follow-up in 2 weeks. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "MS",
+          "expanded_term": "Multiple Sclerosis"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-028",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Analgesia",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-028 | CONTEXT VARIATION\nClinical Note Extract (Analgesia): Administer MS 2 mg IV Q4H PRN severe postoperative breakthrough pain prior to discharge. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "MS",
+          "expanded_term": "Morphine Sulfate"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-029",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-029 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Discharge medication: Aspirin 81 mg PO OD indefinitely following coronary stent placement. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OD",
+          "expanded_term": "Once Daily (Omni Die)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-030",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Ophthalmology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-030 | CONTEXT VARIATION\nClinical Note Extract (Ophthalmology): Instill Timolol 0.5% ophthalmic solution 1 drop into OD BID for open-angle glaucoma pressure control. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OD",
+          "expanded_term": "Right Eye (Oculus Dexter)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-031",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Toxicology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-031 | CONTEXT VARIATION\nClinical Note Extract (Toxicology): Monitor after accidental acetaminophen OD ingestion; repeat hepatic enzyme panel in 48 hours. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OD",
+          "expanded_term": "Overdose"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-032",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pulmonology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-032 | CONTEXT VARIATION\nClinical Note Extract (Pulmonology): CTA chest performed for acute pleuritic chest pain and elevated D-dimer to rule out PE; anticoagulation initiated. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PE",
+          "expanded_term": "Pulmonary Embolism"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-033",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "General Exam",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-033 | CONTEXT VARIATION\nClinical Note Extract (General Exam): Discharge PE demonstrates clear lung fields bilaterally, regular heart rate without murmurs, and zero peripheral edema. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PE",
+          "expanded_term": "Physical Examination"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-034",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pulmonology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-034 | CONTEXT VARIATION\nClinical Note Extract (Pulmonology): Chest X-ray shows small right-sided PE post thoracentesis with dullness at the lung base. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PE",
+          "expanded_term": "Pleural Effusion"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-035",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pulmonology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-035 | CONTEXT VARIATION\nClinical Note Extract (Pulmonology): Call 911 immediately if you experience worsening SOB, wheezing, or oxygen saturation dropping below 90%. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "SOB",
+          "expanded_term": "Shortness of Breath"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-036",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Rehab / PT",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-036 | CONTEXT VARIATION\nClinical Note Extract (Rehab / PT): Physical therapy notes patient tolerated sitting at SOB dangling legs for 15 minutes prior to ambulation. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "SOB",
+          "expanded_term": "Side of Bed"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-037",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-037 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Continue ASA 81 mg PO QD indefinitely alongside Clopidogrel 75 mg PO QD for DES antiplatelet protection. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "ASA",
+          "expanded_term": "Aspirin (Acetylsalicylic Acid)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-038",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Anesthesia",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-038 | CONTEXT VARIATION\nClinical Note Extract (Anesthesia): Pre-operative anesthesia evaluation documented ASA Class III surgical fitness status prior to cholecystectomy. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "ASA",
+          "expanded_term": "ASA Physical Status Classification"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-039",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Endocrinology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-039 | CONTEXT VARIATION\nClinical Note Extract (Endocrinology): Uncontrolled Type 2 DM with fasting blood glucose 194 mg/dL and HbA1c 8.4%; continue Metformin 500 mg PO BID. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-040",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Rheumatology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-040 | CONTEXT VARIATION\nClinical Note Extract (Rheumatology): Dermatology biopsy for heliotrope eyelid rash and proximal muscle weakness confirms active DM myositis. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Dermatomyositis"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-041",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Ophthalmology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-041 | CONTEXT VARIATION\nClinical Note Extract (Ophthalmology): Instill Latanoprost 0.005% eye drops 1 drop in OS QHS at bedtime to protect left eye vision. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OS",
+          "expanded_term": "Left Eye (Oculus Sinister)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-042",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Oncology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-042 | CONTEXT VARIATION\nClinical Note Extract (Oncology): Follow-up oncology summary tracks 24-month OS and progression-free interval after adjuvant chemotherapy. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "OS",
+          "expanded_term": "Overall Survival"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-043",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-043 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Admitted with acute anterior STEMI treated via emergency primary PCI with DES to proximal LAD. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-044",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-044 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Patient discharged after acute decompensated CHF exacerbation; take Furosemide 40 mg PO QD and weigh daily. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-045",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Nephrology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-045 | CONTEXT VARIATION\nClinical Note Extract (Nephrology): Stage 3b CKD with baseline eGFR 34 mL/min and serum Cr 1.8 mg/dL; avoid all NSAID pain pills. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [
+          "Avoid unprescribed NSAIDs"
+        ],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-046",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-046 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Essential HTN improved on Lisinopril 10 mg PO QD; log morning blood pressure readings daily. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-047",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Cardiology",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-047 | CONTEXT VARIATION\nClinical Note Extract (Cardiology): Take Atorvastatin 80 mg PO QHS every night at bedtime; avoid all grapefruit juice. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "QHS",
+          "expanded_term": "Quaque Hora Somni (At Bedtime)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-048",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pharmacy",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-048 | CONTEXT VARIATION\nClinical Note Extract (Pharmacy): Take Ciprofloxacin 500 mg PO BID every 12 hours for 7 days until antibiotic course completes. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-049",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pharmacy",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-049 | CONTEXT VARIATION\nClinical Note Extract (Pharmacy): Ambulate gently TID around home and continue Calcium Carbonate 500 mg TID spaced 4h from Levothyroxine. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "TID",
+          "expanded_term": "Ter In Die (Three Times Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "MEDAL-050",
+      "category": "MeDAL Abbreviations",
+      "sub_domain": "Pharmacy",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC MeDAL ITEM] ID: SYN-MEDAL-050 | CONTEXT VARIATION\nClinical Note Extract (Pharmacy): Use Albuterol HFA 2 puffs inhaled PRN wheezing or acute shortness of breath. Follow up in clinic within 10 days.",
+      "expected_abbreviations": [
+        {
+          "abbr": "PRN",
+          "expanded_term": "Pro Re Nata (As Needed)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [],
+        "negations": [],
+        "warnings": [
+          "Worsening shortness of breath or chest pressure"
+        ],
+        "follow_up": [
+          "Follow up in outpatient clinic within 10-14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-051",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-051 | RECORD #7100\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-052",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-052 | RECORD #7101\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-053",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-053 | RECORD #7102\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-054",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-054 | RECORD #7103\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-055",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-055 | RECORD #7104\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-056",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-056 | RECORD #7105\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-057",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-057 | RECORD #7106\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-058",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-058 | RECORD #7107\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-059",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-059 | RECORD #7108\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-060",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-060 | RECORD #7109\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-061",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-061 | RECORD #7110\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-062",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-062 | RECORD #7111\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-063",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-063 | RECORD #7112\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-064",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-064 | RECORD #7113\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-065",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-065 | RECORD #7114\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-066",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-066 | RECORD #7115\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-067",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-067 | RECORD #7116\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-068",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-068 | RECORD #7117\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-069",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-069 | RECORD #7118\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-070",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-070 | RECORD #7119\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-071",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-071 | RECORD #7120\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-072",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-072 | RECORD #7121\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-073",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-073 | RECORD #7122\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-074",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-074 | RECORD #7123\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-075",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-075 | RECORD #7124\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-076",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-076 | RECORD #7125\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-077",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-077 | RECORD #7126\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-078",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-078 | RECORD #7127\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-079",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-079 | RECORD #7128\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-080",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-080 | RECORD #7129\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-081",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-081 | RECORD #7130\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-082",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-082 | RECORD #7131\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-083",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-083 | RECORD #7132\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-084",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-084 | RECORD #7133\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-085",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-085 | RECORD #7134\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-086",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Cardiology (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-086 | RECORD #7135\nAcute STEMI s/p PCI with DES to LAD. Discharge Meds:\n1. Aspirin 81 mg PO QD.\n2. Clopidogrel 75 mg PO QD.\n3. Atorvastatin 80 mg PO QHS.\n4. Metoprolol 25 mg PO BID.\n5. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day). FLUIDS: Max 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Ibuprofen or Advil. Do NOT consume grapefruit.\nFOLLOW-UP: Cardiology clinic in 10 days. RED FLAGS: Chest pressure, SOB, syncope, black stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "STEMI",
+          "expanded_term": "ST-Elevation Myocardial Infarction"
+        },
+        {
+          "abbr": "PCI",
+          "expanded_term": "Percutaneous Coronary Intervention"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Aspirin 81 mg",
+          "Clopidogrel 75 mg",
+          "Atorvastatin 80 mg",
+          "Metoprolol 25 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Ibuprofen or Advil",
+          "Do NOT consume grapefruit"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-087",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Geriatric Polypharmacy (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-087 | RECORD #7136\nCKD Stage 3b (eGFR 34) & Paroxysmal AFIB. Discharge Meds:\n1. Warfarin 5 mg PO QD (target INR 2.0-3.0).\n2. Lisinopril 20 mg PO QD.\n3. Furosemide 40 mg PO QD.\n4. Levothyroxine 75 mcg PO QD.\n5. Calcium Carbonate 500 mg PO BID.\nSTRICT NEGATIONS: Do NOT take NSAIDs (Ibuprofen/Aleve). Do NOT take potassium salt substitutes. Do NOT take Calcium within 4 hours of Levothyroxine.\nFOLLOW-UP: Repeat BMP and INR in 5 days. RED FLAGS: Hematuria, black stools, dizziness.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CKD",
+          "expanded_term": "Chronic Kidney Disease"
+        },
+        {
+          "abbr": "AFIB",
+          "expanded_term": "Atrial Fibrillation"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Warfarin 5 mg",
+          "Lisinopril 20 mg",
+          "Furosemide 40 mg",
+          "Levothyroxine 75 mcg",
+          "Calcium Carbonate 500 mg"
+        ],
+        "negations": [
+          "Do NOT take NSAIDs",
+          "Do NOT take potassium salt substitutes",
+          "Do NOT take Calcium within 4 hours of Levothyroxine"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-088",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Heart Failure & Diuretics (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-088 | RECORD #7137\nCHF Exacerbation (LVEF 35%). Discharge Meds:\n1. Furosemide 40 mg PO QD.\n2. Spironolactone 25 mg PO QD.\n3. Metoprolol 50 mg PO BID.\n4. Lisinopril 10 mg PO QD.\nDIET: Low sodium (<2g/day), strict fluid restriction 1.5L/day.\nSTRICT NEGATIONS: Do NOT take Advil/Motrin/NSAIDs. Do NOT take potassium supplements.\nFOLLOW-UP: Cardiology clinic in 7 days. RED FLAGS: Leg swelling, sudden weight gain >2 kg, SOB lying flat.",
+      "expected_abbreviations": [
+        {
+          "abbr": "CHF",
+          "expanded_term": "Congestive Heart Failure"
+        },
+        {
+          "abbr": "LVEF",
+          "expanded_term": "Left Ventricular Ejection Fraction"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Furosemide 40 mg",
+          "Spironolactone 25 mg",
+          "Metoprolol 50 mg",
+          "Lisinopril 10 mg"
+        ],
+        "negations": [
+          "Do NOT take Advil/Motrin/NSAIDs",
+          "Do NOT take potassium supplements"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-089",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Diabetes & Statin Care (Bengali)",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-089 | RECORD #7138\nType 2 DM with HTN and Dyslipidemia. Discharge Meds:\n1. Metformin 500 mg PO BID with meals.\n2. Atorvastatin 40 mg PO QHS.\n3. Aspirin 81 mg PO QD.\nSTRICT NEGATIONS: Do NOT consume grapefruit juice with Atorvastatin. Do NOT drink excessive alcohol with Metformin.\nFOLLOW-UP: Repeat HbA1c and lipid panel in 14 days. RED FLAGS: Severe chest pain, dizziness, dark stools.",
+      "expected_abbreviations": [
+        {
+          "abbr": "DM",
+          "expanded_term": "Diabetes Mellitus"
+        },
+        {
+          "abbr": "HTN",
+          "expanded_term": "Hypertension"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Metformin 500 mg",
+          "Atorvastatin 40 mg",
+          "Aspirin 81 mg"
+        ],
+        "negations": [
+          "Do NOT consume grapefruit juice",
+          "Do NOT drink excessive alcohol"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-090",
+      "category": "Discharge Rewrites",
+      "sub_domain": "Pulmonology Infection (Hindi)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC / DE-IDENTIFIED SAMPLE]\nDISCHARGE ID: SYN-DISCHARGE-090 | RECORD #7139\nCommunity-acquired pneumonia in asthma. Discharge Meds:\n1. Prednisone 40 mg PO QD x 5 days.\n2. Ciprofloxacin 500 mg PO BID x 7 days.\nDIET: Adequate hydration; avoid dairy 2h around Ciprofloxacin.\nSTRICT NEGATIONS: Do NOT take Aspirin or NSAIDs (AERD risk). Do NOT stop antibiotics early.\nFOLLOW-UP: Pulmonology clinic in 7 days. RED FLAGS: Wheezing, tendon pain, shortness of breath.",
+      "expected_abbreviations": [
+        {
+          "abbr": "AERD",
+          "expanded_term": "Aspirin-Exacerbated Respiratory Disease"
+        },
+        {
+          "abbr": "BID",
+          "expanded_term": "Bis In Die (Twice Daily)"
+        }
+      ],
+      "ground_truth_facts": {
+        "medications": [
+          "Prednisone 40 mg",
+          "Ciprofloxacin 500 mg"
+        ],
+        "negations": [
+          "Do NOT take Aspirin or NSAIDs",
+          "Do NOT stop antibiotics early"
+        ],
+        "warnings": [
+          "Chest pressure, shortness of breath, abnormal bleeding, or syncope"
+        ],
+        "follow_up": [
+          "Clinic follow-up and repeat lab monitoring within 5 to 14 days"
+        ]
+      },
+      "known_failure_mode": null,
+      "expected_routing": "VERIFIED"
+    },
+    {
+      "id": "DISCHARGE-091",
+      "category": "Documented Failures",
+      "sub_domain": "Corrupted OCR Dose Token",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC CORRUPTED OCR]\nID: SYN-FAIL-091\n1. Warfarin ??? mg OD [ILLEGIBLE DOSE]\n2. Aspirin 81 mg PO QD\nF/U: [TRUNCATED]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Warfarin dose replaced by '??? mg' triggers safety lock",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-092",
+      "category": "Documented Failures",
+      "sub_domain": "Truncated Medication Line",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC TRUNCATED NOTE]\nID: SYN-FAIL-092\n1. Clopidogrel 75 mg [TRUNCATED INSTRUCTION - DURATION MISSING]\n2. Amiodarone ??? mg [ILLEGIBLE]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Incomplete sentence cuts off frequency & stop date",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-093",
+      "category": "Documented Failures",
+      "sub_domain": "Uncontextualized Polysemy (MS/OD)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC AMBIGUOUS FRAGMENT]\nID: SYN-FAIL-093\nDx: MS ... PE [ILLEGIBLE]. Rx: Start drug ??? mg OD [UNCLEAR DOSE].",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Bare 'MS' and 'OD' without sentence context lowers disambiguation confidence",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-094",
+      "category": "Documented Failures",
+      "sub_domain": "Missing Allergy & Red-Flag Block",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC PARTIAL SCAN]\nID: SYN-FAIL-094\nMeds: 1. Ibuprofen ??? mg PRN [ILLEGIBLE] 2. Warfarin 5 mg QD.\nRed flags: [MISSING FOLLOW-UP TIMELINE AND WARNINGS]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Scan cut off contraindications and emergency warning section",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-095",
+      "category": "Documented Failures",
+      "sub_domain": "Illegible Pediatric/Renal Units",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC OCR ARTIFACT]\nID: SYN-FAIL-095\nCKD Stage 4. Rx: 1. Spironolactone dose unknown [ILLEGIBLE DOSE]\n2. Lisinopril ??? mg [TRUNCATED]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Distorted unit token ('dose unknown') prevents safe translation",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-096",
+      "category": "Documented Failures",
+      "sub_domain": "Semicolon OCR Smudge Over Dosing",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC HIGH-RISK CORRUPTION]\nID: SYN-FAIL-096\nTriple therapy: Aspirin 81 mg QD + Clopidogrel ??? mg [ILLEGIBLE DOSE] + Warfarin [TRUNCATED]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Corrupted dosing block on triple antithrombotic therapy",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-097",
+      "category": "Documented Failures",
+      "sub_domain": "Empty Follow-Up & Missing INR Plan",
+      "target_language": "Bengali",
+      "input_text": "[SYNTHETIC INCOMPLETE PLAN]\nID: SYN-FAIL-097\n1. Warfarin 5 mg [ILLEGIBLE FREQUENCY]\nF/U: [MISSING INR LAB TIMELINE]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Warfarin prescribed without INR monitoring interval",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-098",
+      "category": "Documented Failures",
+      "sub_domain": "Unclear Route (OD Eye vs Oral)",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC ROUTE AMBIGUITY]\nID: SYN-FAIL-098\n1. Timolol ??? mg OD [ILLEGIBLE - EYE DROP VS ORAL]\nRed flags: [TRUNCATED]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Conflicting oral vs ophthalmic route token on corrupted scan",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-099",
+      "category": "Documented Failures",
+      "sub_domain": "Severely Fragmented Short Note",
+      "target_language": "Bengali",
+      "input_text": "Pt s/p PCI. Meds ??? [TRUNCATED]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Input too short/fragmented (<60 chars) for safe discharge plan",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    },
+    {
+      "id": "DISCHARGE-100",
+      "category": "Documented Failures",
+      "sub_domain": "Handwritten Dose Ambiguity",
+      "target_language": "Hindi",
+      "input_text": "[SYNTHETIC HANDWRITING OCR]\nID: SYN-FAIL-100\n1. Levothyroxine ??? mcg QD [UNCLEAR DOSE]\n2. Digoxin ??? mg [ILLEGIBLE DOSE]\nPlan: [TRUNCATED]",
+      "expected_abbreviations": [],
+      "ground_truth_facts": {
+        "medications": [
+          "Requires Clinician Verification"
+        ],
+        "negations": [
+          "Hold patient release until human sign-off"
+        ],
+        "warnings": [
+          "Uncertain / corrupted clinical instruction detected"
+        ],
+        "follow_up": [
+          "Verify original EHR order"
+        ]
+      },
+      "known_failure_mode": "Unclear decimal or zero multiplier triggers mandatory human verification",
+      "expected_routing": "ESCALATED_HUMAN_REVIEW"
+    }
+  ]
+}
