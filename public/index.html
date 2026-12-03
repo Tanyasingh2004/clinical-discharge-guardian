@@ -777,6 +777,22 @@ RED FLAGS: Angioedema, diaphoresis, recurrence of retrosternal pressure, syncope
 
             <!-- Tab 3: Constrained Bilingual Care Plan & Ground Truth Checklist -->
             <div id="tab-plain" class="res-panel" role="tabpanel" hidden>
+
+              <!-- Synchronized Inline Language Selector inside Bilingual Output -->
+              <div class="bilingual-inline-toolbar">
+                <div class="language-toggle-wrapper" role="group" aria-label="Switch Translated Care Plan Language">
+                  <span class="lang-toggle-label"><span aria-hidden="true">🌐</span> Translate Output To:</span>
+                  <div class="lang-pills-container">
+                    <button type="button" class="lang-pill-btn active" data-lang="Hindi" id="btn-inline-lang-hindi" aria-pressed="true">
+                      Hindi (हिन्दी)
+                    </button>
+                    <button type="button" class="lang-pill-btn" data-lang="Bengali" id="btn-inline-lang-bengali" aria-pressed="false">
+                      Bengali (বাংলা)
+                    </button>
+                  </div>
+                </div>
+                <span class="tts-voice-status" id="tts-voice-status" aria-live="polite" hidden></span>
+              </div>
               
               <!-- Collapsible Extracted Source Fact Checklist (Ground Truth) -->
               <details class="source-facts-accordion" id="source-facts-details" open>

@@ -187,6 +187,19 @@ const allFailuresEscalate = failures10.items.every(item => {
 });
 assert(allFailuresEscalate, "All 10/10 documented failure cases trigger Human Clinician Review escalation.");
 
+// 12. Test Custom Arbitrary User Note Extraction & Hindi/Bengali Translation
+console.log("\n--- Testing Arbitrary Custom Note Hindi & Bengali Translation ---");
+const customNote = "Paracetamol 500 mg BID for fever\nAmoxicillin 500 mg TID for infection\nCetirizine 10 mg QHS\nDo NOT drink alcohol.\nFollow up in 5 days.";
+const customHi = rewriteBilingualCarePlan(customNote, "Hindi");
+const customBn = rewriteBilingualCarePlan(customNote, "Bengali");
+assert(customHi.source_facts.medications.length === 3, `Custom note extracted all 3 medications (got ${customHi.source_facts.medications.length}).`);
+assert(customHi.simple_indian_language.medicines.some(m => m.includes("पैरासिटामोल")), "Custom Hindi translated Paracetamol into Devanagari.");
+assert(customHi.simple_indian_language.medicines.some(m => m.includes("एमोक्सिसिलिन")), "Custom Hindi translated Amoxicillin into Devanagari.");
+assert(customHi.simple_indian_language.what_to_avoid.some(a => a.includes("शराब") || a.includes("अल्कोहल")), "Custom Hindi translated Do NOT drink alcohol negation.");
+assert(customBn.simple_indian_language.medicines.some(m => m.includes("প্যারাসিটামল")), "Custom Bengali translated Paracetamol into Bengali script.");
+assert(customBn.simple_indian_language.medicines.some(m => m.includes("অ্যামক্সিসিলিন")), "Custom Bengali translated Amoxicillin into Bengali script.");
+assert(customBn.simple_indian_language.what_to_avoid.some(a => a.includes("অ্যালকোহল") || a.includes("মদ")), "Custom Bengali translated Do NOT drink alcohol negation.");
+
 console.log("\n------------------------------------------------------------------");
 console.log(`Summary: ${passed}/${total} assertions passed (${Math.round((passed/total)*100)}% Success Rate).`);
 console.log("==================================================================");

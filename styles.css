@@ -3001,6 +3001,24 @@ body {
   gap: 1rem;
 }
 
+.bilingual-inline-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tts-voice-status {
+  font-size: 0.78rem;
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+}
+
 .language-toggle-wrapper {
   display: flex;
   align-items: center;

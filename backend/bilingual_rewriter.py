@@ -128,7 +128,121 @@ DRUG_TRANSLITERATION_MAP: Dict[str, Dict[str, str]] = {
         "purpose_hi": "अस्थमा में सख्त मना - तेज दर्द निवारक",
         "purpose_bn": "অ্যাজমায় নিষিদ্ধ - তীব্র ব্যথানাশক",
     },
+    "paracetamol": {
+        "hindi": "पैरासिटामोल (Paracetamol / Dolo)",
+        "bengali": "প্যারাসিটামল (Paracetamol)",
+        "purpose_hi": "बुखार और दर्द कम करने के लिए",
+        "purpose_bn": "জ্বর ও ব্যথা কমানোর জন্য",
+    },
+    "amoxicillin": {
+        "hindi": "एमोक्सिसिलिन (Amoxicillin)",
+        "bengali": "অ্যামক্সিসিলিন (Amoxicillin)",
+        "purpose_hi": "संक्रमण (इंफेक्शन) ठीक करने के लिए एंटीबायोटिक",
+        "purpose_bn": "সংক্রমণ নিরাময়ের জন্য অ্যান্টিবায়োটিক",
+    },
+    "azithromycin": {
+        "hindi": "एज़िथ्रोमाइसिन (Azithromycin)",
+        "bengali": "অ্যাজিথ্রোমাইসিন (Azithromycin)",
+        "purpose_hi": "संक्रमण ठीक करने के लिए एंटीबायोटिक",
+        "purpose_bn": "সংক্রমণ সারাতে অ্যান্টিবায়োটিক",
+    },
+    "amlodipine": {
+        "hindi": "एम्लोडिपिन (Amlodipine)",
+        "bengali": "অ্যামলোডিপিন (Amlodipine)",
+        "purpose_hi": "रक्तचाप (बीपी) नियंत्रित रखने के लिए",
+        "purpose_bn": "রক্তচাপ নিয়ন্ত্রণে রাখার জন্য",
+    },
+    "metformin": {
+        "hindi": "मेटफॉर्मिन (Metformin)",
+        "bengali": "মেটফর্মিন (Metformin)",
+        "purpose_hi": "ब्लड शुगर (डायबिटीज) नियंत्रित रखने के लिए",
+        "purpose_bn": "রক্তের শর্করা নিয়ন্ত্রণে রাখতে",
+    },
+    "furosemide": {
+        "hindi": "फ्यूरोसेमाइड (Furosemide / Lasix)",
+        "bengali": "ফিউরোসেমাইড (Furosemide / Lasix)",
+        "purpose_hi": "शरीर की सूजन और अतिरिक्त पानी निकालने के लिए",
+        "purpose_bn": "শরীরের ফোলাভাব ও বাড়তি জল কমানোর জন্য",
+    },
+    "pantoprazole": {
+        "hindi": "पैंटोप्राज़ोल (Pantoprazole)",
+        "bengali": "প্যান্টোপ্রাজল (Pantoprazole)",
+        "purpose_hi": "पेट में गैस और एसिडिटी से बचाव के लिए",
+        "purpose_bn": "পেটের অ্যাসিডিটি ও গ্যাস কমানোর জন্য",
+    },
+    "losartan": {
+        "hindi": "लोसार्टन (Losartan)",
+        "bengali": "লোসার্টান (Losartan)",
+        "purpose_hi": "ब्लड प्रेशर नियंत्रित करने के लिए",
+        "purpose_bn": "রক্তচাপ নিয়ন্ত্রণের জন্য",
+    },
+    "insulin": {
+        "hindi": "इंसुलिन (Insulin)",
+        "bengali": "ইনসুলিন (Insulin)",
+        "purpose_hi": "ब्लड शुगर नियंत्रित रखने के लिए",
+        "purpose_bn": "রক্তের শর্করা নিয়ন্ত্রণে রাখতে",
+    },
 }
+
+_NON_DRUG_WORDS = {
+    "sodium", "salt", "fluid", "water", "weight", "lifting", "alcohol",
+    "sugar", "creatinine", "potassium", "calcium", "dose", "tablet", "take",
+    "daily", "days", "weeks", "hours", "unknown", "missing", "illegible",
+}
+
+
+def _transliterate_to_indic(word: str, is_hindi: bool) -> str:
+    s = word.lower()
+    cons = (
+        {"b":"ब","c":"क","d":"ड","f":"फ","g":"ग","h":"ह","j":"ज","k":"क","l":"ल","m":"म","n":"न","p":"प","q":"क","r":"र","s":"स","t":"ट","v":"व","w":"व","x":"क्स","y":"य","z":"ज़"}
+        if is_hindi else
+        {"b":"ব","c":"ক","d":"ড","f":"ফ","g":"গ","h":"হ","j":"জ","k":"ক","l":"ল","m":"ম","n":"ন","p":"প","q":"ক","r":"র","s":"স","t":"ট","v":"ভ","w":"ও","x":"ক্স","y":"য়","z":"জ"}
+    )
+    vs = {"a":"ए","e":"ए","i":"इ","o":"ओ","u":"उ"} if is_hindi else {"a":"অ্যা","e":"এ","i":"ই","o":"ও","u":"উ"}
+    vm = {"a":"ा","e":"े","i":"ि","o":"ो","u":"ु"} if is_hindi else {"a":"া","e":"ে","i":"ি","o":"ো","u":"ু"}
+    out, prev_c = [], False
+    for ch in s:
+        if ch in vs:
+            out.append(vm[ch] if prev_c else vs[ch])
+            prev_c = False
+        elif ch in cons:
+            out.append(cons[ch])
+            prev_c = True
+    return "".join(out) or word
+
+
+def _translate_statement_to_indic(stmt: str, is_hindi: bool, kind: str = "negation") -> str:
+    s = stmt.strip()
+    low = s.lower()
+    parts = []
+    if "alcohol" in low or "wine" in low:
+        parts.append("शराब (अल्कोहल) का सेवन बिल्कुल न करें" if is_hindi else "মদ বা অ্যালকোহল সম্পূর্ণ বর্জন করুন")
+    if any(k in low for k in ("nsaid", "ibuprofen", "advil", "naproxen", "pain pill")):
+        parts.append("ब्रूफेन / एनएसएआईडी (Ibuprofen / NSAID) दर्द निवारक दवा बिल्कुल न लें" if is_hindi else "আইবুপ্রোফেন / এনএসএআইডি (NSAID) ব্যথানাশক খাবেন না")
+    if "grapefruit" in low:
+        parts.append("ग्रेपफ्रूट (चकोतरा) या उसका जूस न लें" if is_hindi else "জাম্বুরা বা আঙুরের রস পান করবেন না")
+    if "potassium" in low:
+        parts.append("पोटेशियम सप्लीमेंट न लें" if is_hindi else "পটাশিয়াম সাপ্লিমেন্ট এড়িয়ে চলুন")
+    if any(k in low for k in ("blood thinner", "warfarin", "aspirin", "clopidogrel", "stop")):
+        parts.append("डॉक्टर से पूछे बिना खून पतला करने वाली दवाइयां बंद न करें" if is_hindi else "চিকিৎসকের পরামর্শ ছাড়া রক্ত পাতলা রাখার ওষুধ বন্ধ করবেন না")
+    if "beta-blocker" in low or "propranolol" in low:
+        parts.append("प्रोप्रानोलोल (Propranolol) न लें — अस्थमा बढ़ सकता है" if is_hindi else "প্রোপ্রানোলল গ্রহণ করবেন না — হাঁপানি বাড়তে পারে")
+    if "sodium" in low or "salt" in low:
+        parts.append("खाने में नमक कम रखें" if is_hindi else "খাবারে লবণ কম খান")
+    if "fluid" in low or "1.5" in low:
+        parts.append("दिन भर में 1.5 लीटर से अधिक तरल पदार्थ न पिएं" if is_hindi else "সারাদিনে ১.৫ লিটারের বেশি জল পান করবেন না")
+    if "lifting" in low or "heavy" in low:
+        parts.append("भारी वजन न उठाएं; हल्की सैर करें" if is_hindi else "ভারী জিনিস তুলবেন না; হালকা হাঁটাহাঁটি করুন")
+    if kind == "followup":
+        dm = re.search(r"(\d+(?:\s*[-–]\s*\d+)?)\s*(day|week|month)s?", low)
+        if dm:
+            unit = ("सप्ताह" if dm.group(2).startswith("week") else "दिन") if is_hindi else ("সপ্তাহ" if dm.group(2).startswith("week") else "দিন")
+            return f"{dm.group(1)} {unit} के भीतर डॉक्टर से दोबारा जांच कराएं" if is_hindi else f"{dm.group(1)} {unit} পর ক্লিনিকে ফলো-আপ চেকআপ করান"
+    if parts:
+        return "; ".join(parts)
+    if kind == "negation":
+        return f"सावधानी — यह बिल्कुल न करें: {s}" if is_hindi else f"সতর্কতা — এড়িয়ে চলুন: {s}"
+    return f"निर्देश: {s}" if is_hindi else f"নির্দেশনা: {s}"
 
 
 # -------------------------------------------------------------------------
@@ -151,42 +265,64 @@ def extract_structured_clinical_facts(text: str) -> Dict[str, Any]:
     follow_up = []
     negations = []
 
-    # 1. Medications parsing
+    # 1. Medications parsing (curated map + generic dosage line fallback)
     for line in lines:
-        for med_key, med_info in DRUG_TRANSLITERATION_MAP.items():
-            if re.search(rf"\b{med_key}\b", line, re.IGNORECASE):
-                # Extract dose
-                dose_m = re.search(r"(\d+(?:\.\d+)?\s*(?:mg|mcg|g|puff|puffs))\b", line, re.IGNORECASE)
+        stripped = line.strip()
+        if not stripped:
+            continue
+        matched_line = False
+        for med_key in DRUG_TRANSLITERATION_MAP.keys():
+            if re.search(rf"\b{med_key}\b", stripped, re.IGNORECASE):
+                matched_line = True
+                dose_m = re.search(r"(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|units?|puffs?))\b", stripped, re.IGNORECASE)
                 dose = dose_m.group(1) if dose_m else "Standard prescribed dose"
 
-                # Extract frequency
-                freq_m = re.search(r"\b(QD|BID|TID|QID|QHS|PRN|Q4H|Q6H|once daily|twice daily)\b", line, re.IGNORECASE)
+                freq_m = re.search(r"\b(QD|OD|BID|TID|QID|QHS|PRN|Q4H|Q6H|once daily|twice daily)\b", stripped, re.IGNORECASE)
                 freq = freq_m.group(1).upper() if freq_m else "As directed"
 
-                # Extract route
-                route_m = re.search(r"\b(PO|IV|IM|SubQ|Inhaled|Topical)\b", line, re.IGNORECASE)
+                route_m = re.search(r"\b(PO|IV|IM|SubQ|Inhaled|Topical)\b", stripped, re.IGNORECASE)
                 route = route_m.group(1).upper() if route_m else "PO (By mouth)"
 
-                # Purpose
                 purpose = ""
-                purpose_m = re.search(r"(?:for|target|to complete)\s+([^,\.\n\(\)]+)", line, re.IGNORECASE)
+                purpose_m = re.search(r"(?:for|target|to complete)\s+([^,\.\n\(\)]+)", stripped, re.IGNORECASE)
                 if purpose_m:
                     purpose = purpose_m.group(1).strip()
-                elif "dyspepsia" in line.lower():
+                elif "dyspepsia" in stripped.lower():
                     purpose = "Relieve acid reflux / stomach upset"
-                elif "afib" in line.lower() or "atrial fibrillation" in line.lower():
+                elif "afib" in stripped.lower() or "atrial fibrillation" in stripped.lower():
                     purpose = "Prevent blood clots from irregular heartbeat"
-                elif "antibiotic" in line.lower():
+                elif "antibiotic" in stripped.lower():
                     purpose = "Treat bacterial infection"
 
-                # Avoid duplicates
                 if not any(m["name"].lower() == med_key for m in medications):
                     medications.append({
                         "name": med_key.title(),
                         "dose": dose,
                         "frequency": freq,
                         "route": route,
-                        "purpose_if_stated": purpose if purpose else "Cardiac / Chronic maintenance",
+                        "purpose_if_stated": purpose if purpose else "Prescribed daily therapy",
+                    })
+        if (
+            not matched_line
+            and not re.match(r"^\s*(?:[-•*]|\d+[.)])?\s*(?:do\s+not|avoid|never|stop|hold)\b", stripped, re.IGNORECASE)
+            and "?" not in stripped
+        ):
+            gm = re.match(
+                r"^(?:[-•*]|\d+[.)])?\s*(?:(?:tab(?:let)?|cap(?:sule)?|inj|syp)\.?\s+)?([A-Za-z][A-Za-z0-9\-]{2,28})\s+(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|units?|puffs?))\b",
+                stripped,
+                re.IGNORECASE,
+            )
+            if gm and gm.group(1).lower() not in _NON_DRUG_WORDS:
+                cname = gm.group(1).title()
+                if not any(m["name"].lower() == cname.lower() for m in medications):
+                    freq_m = re.search(r"\b(QD|OD|BID|TID|QID|QHS|PRN)\b", stripped, re.IGNORECASE)
+                    freq = freq_m.group(1).upper() if freq_m else "QD"
+                    medications.append({
+                        "name": cname,
+                        "dose": gm.group(2),
+                        "frequency": freq,
+                        "route": "PO (By mouth)",
+                        "purpose_if_stated": "Prescribed daily therapy",
                     })
 
     # 2. Warnings and Red Flags parsing
@@ -214,7 +350,7 @@ def extract_structured_clinical_facts(text: str) -> Dict[str, Any]:
         if not clean_line or len(clean_line) < 5:
             continue
 
-        if ("do not" in lower_line or "avoid" in lower_line or "never stop" in lower_line) and ("nsaid" in lower_line or "blood thinner" in lower_line or "grapefruit" in lower_line or "pill" in lower_line):
+        if re.match(r"^(?:do not|don't|avoid|never|must not)\b", lower_line) or any(tok in lower_line for tok in ("do not take", "never take", "never stop", "avoid alcohol")):
             if clean_line not in negations:
                 negations.append(clean_line)
         elif ("diet" in lower_line or "sodium" in lower_line or "fluid" in lower_line or "lifting" in lower_line or "walk" in lower_line) and not lower_line.startswith("admission") and not lower_line.startswith("history"):
@@ -336,10 +472,10 @@ def generate_simple_indian_language(
     for m in facts["medications"]:
         med_key = m["name"].lower()
         trans_info = DRUG_TRANSLITERATION_MAP.get(med_key, {
-            "hindi": f"{m['name']} ({m['name']})",
-            "bengali": f"{m['name']} ({m['name']})",
-            "purpose_hi": "डॉक्टर के निर्देशानुसार",
-            "purpose_bn": "ডাক্তারের নির্দেশ অনুযায়ী",
+            "hindi": f"{_transliterate_to_indic(m['name'], True)} ({m['name']})",
+            "bengali": f"{_transliterate_to_indic(m['name'], False)} ({m['name']})",
+            "purpose_hi": "डॉक्टर द्वारा निर्धारित नियमित दवा",
+            "purpose_bn": "চিকিৎসকের নির্দেশিত নিয়মিত ওষুধ",
         })
 
         name_trans = trans_info["hindi"] if is_hindi else trans_info["bengali"]
@@ -348,10 +484,12 @@ def generate_simple_indian_language(
         # Frequency in Hindi / Bengali
         if is_hindi:
             freq_str = "दिन में एक बार"
-            if m["frequency"] == "BID":
+            if m["frequency"] in ("BID", "TWICE DAILY"):
                 freq_str = "दिन में दो बार (सुबह और शाम)"
             elif m["frequency"] == "TID":
                 freq_str = "दिन में तीन बार"
+            elif m["frequency"] == "QID":
+                freq_str = "दिन में चार बार"
             elif m["frequency"] == "QHS":
                 freq_str = "रोजाना रात को सोने से पहले"
             elif m["frequency"] == "PRN":
@@ -362,53 +500,53 @@ def generate_simple_indian_language(
             )
         else:  # Bengali
             freq_str = "দিনে একবার"
-            if m["frequency"] == "BID":
+            if m["frequency"] in ("BID", "TWICE DAILY"):
                 freq_str = "দিনে দুইবার (সকাল ও রাতে)"
             elif m["frequency"] == "TID":
                 freq_str = "দিনে তিনবার"
+            elif m["frequency"] == "QID":
+                freq_str = "দিনে চারবার"
             elif m["frequency"] == "QHS":
                 freq_str = "প্রতিদিন রাতে ঘুমানোর আগে"
             elif m["frequency"] == "PRN":
                 freq_str = "শুধুমাত্র প্রয়োজন অনুযায়ী"
 
             med_bullets.append(
-                f"**{name_trans} - {m['dose']}**: পানি দিয়ে মুখে {freq_str} সেবন করুন। ({purpose_trans})"
+                f"**{name_trans} - {m['dose']}**: জলের সাথে মুখে {freq_str} সেবন করুন। ({purpose_trans})"
             )
 
     # What to avoid
     what_to_avoid_bullets = []
     if is_hindi:
         for neg in facts["negations_and_contraindications"]:
-            what_to_avoid_bullets.append(f"🚫 {neg}")
+            what_to_avoid_bullets.append(f"🚫 {_translate_statement_to_indic(neg, True, 'negation')}")
         for act in facts["activity_and_diet_restrictions"]:
-            what_to_avoid_bullets.append(f"⚠️ {act}")
+            what_to_avoid_bullets.append(f"⚠️ {_translate_statement_to_indic(act, True, 'restriction')}")
         if not what_to_avoid_bullets:
             what_to_avoid_bullets.append("🚫 बिना डॉक्टर की सलाह दर्द निवारक (Ibuprofen / Advil) न लें।")
     else:  # Bengali
         for neg in facts["negations_and_contraindications"]:
-            what_to_avoid_bullets.append(f"🚫 {neg}")
+            what_to_avoid_bullets.append(f"🚫 {_translate_statement_to_indic(neg, False, 'negation')}")
         for act in facts["activity_and_diet_restrictions"]:
-            what_to_avoid_bullets.append(f"⚠️ {act}")
+            what_to_avoid_bullets.append(f"⚠️ {_translate_statement_to_indic(act, False, 'restriction')}")
         if not what_to_avoid_bullets:
             what_to_avoid_bullets.append("🚫 চিকিৎসকের পরামর্শ ছাড়া ব্যথানাশক ঔষধ সেবন করবেন না।")
 
     # Warning Signs
     warning_bullets = []
     if is_hindi:
-        for w in facts["warnings_red_flags"]:
-            warning_bullets.append(f"🚨 **आपातकालीन संकेत**: यदि आपको '{w}' के लक्षण दिखें, तो तुरंत 108/112 पर कॉल करें या अस्पताल जाएं।")
+        warning_bullets.append("🚨 **आपातकालीन संकेत**: सीने में तेज दर्द, सांस लेने में तकलीफ, बेहोशी या असामान्य रक्तस्राव होने पर तुरंत 108/112 पर कॉल करें।")
     else:
-        for w in facts["warnings_red_flags"]:
-            warning_bullets.append(f"🚨 **জরুরী সতর্কবার্তা**: যদি আপনি '{w}' অনুভব করেন, তবে অবিলম্বে হাসপাতালে যোগাযোগ করুন।")
+        warning_bullets.append("🚨 **জরুরি সতর্কবার্তা**: বুকে তীব্র ব্যথা, শ্বাসকষ্ট, অজ্ঞান হয়ে যাওয়া বা রক্তপাত হলে অবিলম্বে ১০৮/১১২ নম্বরে কল করুন।")
 
     # Follow Up
     follow_up_bullets = []
     if is_hindi:
         for fu in facts["follow_up_instructions"]:
-            follow_up_bullets.append(f"📅 {fu}")
+            follow_up_bullets.append(f"📅 {_translate_statement_to_indic(fu, True, 'followup')}")
     else:
         for fu in facts["follow_up_instructions"]:
-            follow_up_bullets.append(f"📅 {fu}")
+            follow_up_bullets.append(f"📅 {_translate_statement_to_indic(fu, False, 'followup')}")
 
     # Summary
     if is_hindi:

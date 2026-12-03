@@ -7,10 +7,12 @@
 const state = {
   sampleCases: [],
   currentAnalysis: null,
+  lastAnalyzedText: '',
   isRecording: false,
   isSpeaking: false,
   activeVoiceType: null,
   speechSessionId: 0,
+  speechKeepAliveId: null,
   cachedVoices: [],
   speechRate: 1.0,
   targetLanguage: 'Hindi',
@@ -96,6 +98,9 @@ const elements = {
   // Stage 2 Language Toggle & Bilingual Care Plan
   btnLangHindi: document.getElementById('btn-lang-hindi'),
   btnLangBengali: document.getElementById('btn-lang-bengali'),
+  btnInlineLangHindi: document.getElementById('btn-inline-lang-hindi'),
+  btnInlineLangBengali: document.getElementById('btn-inline-lang-bengali'),
+  ttsVoiceStatus: document.getElementById('tts-voice-status'),
   sourceFactsDetails: document.getElementById('source-facts-details'),
   sourceFactsCountBadge: document.getElementById('source-facts-count-badge'),
   sourceFactsChecklistContent: document.getElementById('source-facts-checklist-content'),
@@ -299,6 +304,12 @@ function setupLanguageToggle() {
   if (elements.btnLangBengali) {
     elements.btnLangBengali.addEventListener('click', () => setTargetLanguage('Bengali'));
   }
+  if (elements.btnInlineLangHindi) {
+    elements.btnInlineLangHindi.addEventListener('click', () => setTargetLanguage('Hindi'));
+  }
+  if (elements.btnInlineLangBengali) {
+    elements.btnInlineLangBengali.addEventListener('click', () => setTargetLanguage('Bengali'));
+  }
 
   if (elements.btnReadEnglishPlan) {
     elements.btnReadEnglishPlan.addEventListener('click', () => speakPlanText('english'));
@@ -308,18 +319,20 @@ function setupLanguageToggle() {
   }
 }
 
-function setTargetLanguage(lang) {
-  state.targetLanguage = lang;
-  const isHindi = lang === 'Hindi';
-
-  if (elements.btnLangHindi) {
-    elements.btnLangHindi.classList.toggle('active', isHindi);
-    elements.btnLangHindi.setAttribute('aria-pressed', isHindi);
-  }
-  if (elements.btnLangBengali) {
-    elements.btnLangBengali.classList.toggle('active', !isHindi);
-    elements.btnLangBengali.setAttribute('aria-pressed', !isHindi);
-  }
+function syncLanguageToggleButtons(lang) {
+  const isHindi = lang !== 'Bengali';
+  [elements.btnLangHindi, elements.btnInlineLangHindi].forEach(btn => {
+    if (btn) {
+      btn.classList.toggle('active', isHindi);
+      btn.setAttribute('aria-pressed', isHindi);
+    }
+  });
+  [elements.btnLangBengali, elements.btnInlineLangBengali].forEach(btn => {
+    if (btn) {
+      btn.classList.toggle('active', !isHindi);
+      btn.setAttribute('aria-pressed', !isHindi);
+    }
+  });
 
   if (elements.indianPlanLangBadge) {
     elements.indianPlanLangBadge.textContent = isHindi ? 'Hindi (हिन्दी) • Devanagari' : 'Bengali (বাংলা) • Bengali Script';
@@ -327,8 +340,9 @@ function setTargetLanguage(lang) {
   if (elements.indianPlanTitle) {
     elements.indianPlanTitle.textContent = isHindi ? 'Simple Hindi Instructions' : 'Simple Bengali Instructions';
   }
-  if (elements.indianVoiceLangLabel) {
-    elements.indianVoiceLangLabel.textContent = isHindi ? 'हिन्दी' : 'বাংলা';
+  const labelSpan = document.getElementById('indian-voice-lang-label') || elements.indianVoiceLangLabel;
+  if (labelSpan) {
+    labelSpan.textContent = isHindi ? 'हिन्दी' : 'বাংলা';
   }
 
   const plainTabBtn = document.querySelector('.res-tab-btn[data-panel="tab-plain"]');
@@ -337,17 +351,37 @@ function setTargetLanguage(lang) {
       ? '🌐 Bilingual Care Plan (Hindi हिन्दी)'
       : '🌐 Bilingual Care Plan (Bengali বাংলা)';
   }
+}
+
+async function setTargetLanguage(lang) {
+  state.targetLanguage = lang;
+  syncLanguageToggleButtons(lang);
+
+  if (state.isSpeaking) {
+    stopSpeaking();
+  }
 
   announceToScreenReader(`Translation language set to ${lang}`);
 
-  // Re-render if analysis already completed and switch to Bilingual Care Plan tab
-  if (state.currentAnalysis) {
-    activateResultTab('tab-plain');
-    updateBilingualCarePlanForLanguage(lang);
+  const text = elements.clinicalTextarea ? elements.clinicalTextarea.value.trim() : '';
+  if (!text) return;
+
+  activateResultTab('tab-plain');
+
+  if (!state.currentAnalysis || text !== state.lastAnalyzedText) {
+    await runAnalysis({ preserveTab: 'tab-plain' });
+  } else {
+    await updateBilingualCarePlanForLanguage(lang);
+  }
+
+  const scrollTarget = elements.bilingualCarePlanCards || document.getElementById('tab-plain');
+  if (scrollTarget && scrollTarget.scrollIntoView) {
+    scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
 
 function activateResultTab(panelId) {
+  state.activeResultTab = panelId;
   if (!elements.resTabButtons || !elements.resPanels) return;
   elements.resTabButtons.forEach(b => {
     const match = b.getAttribute('data-panel') === panelId;
@@ -419,31 +453,42 @@ function playSpeechQueue(text, langCode, voiceType) {
 
   state.speechSessionId += 1;
   const sessionId = state.speechSessionId;
-  window.speechSynthesis.cancel();
-  if (typeof window.speechSynthesis.resume === 'function') {
-    window.speechSynthesis.resume();
+  if (state.speechKeepAliveId) {
+    clearInterval(state.speechKeepAliveId);
+    state.speechKeepAliveId = null;
   }
+  window.speechSynthesis.cancel();
 
   const voices = loadSpeechVoices();
   const langPrefix = (langCode || 'en-US').slice(0, 2).toLowerCase();
-  let matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith(langPrefix) && (v.name.includes('Natural') || v.name.includes('Google')));
+  let matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith(langPrefix) && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Microsoft')));
   if (!matchedVoice) {
     matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
   }
 
   let effectiveLang = langCode || 'en-US';
   let spokenChunks = chunks;
+  let statusMsg = voiceType === 'english'
+    ? '🔊 Playing English instructions...'
+    : `🔊 Playing ${state.targetLanguage} audio (${matchedVoice ? matchedVoice.name : effectiveLang})...`;
 
-  // If browser OS lacks Hindi/Bengali TTS voice pack, fall back cleanly to English voice on transliterated summary so audio always plays
-  if ((langPrefix === 'hi' || langPrefix === 'bn') && !matchedVoice && state.currentAnalysis) {
-    const enFallback = state.currentAnalysis.bilingual_care_plan && state.currentAnalysis.bilingual_care_plan.simple_english;
-    if (enFallback) {
-      const medsEn = (enFallback.medicines || []).join('. ');
-      const warnEn = (enFallback.warning_signs || []).join('. ');
-      spokenChunks = splitSpeechChunks(`This browser does not have an offline ${state.targetLanguage} voice pack installed. Reading the verified English translation instead. ${enFallback.summary || ''} Medicines: ${medsEn}. Warnings: ${warnEn}`);
-      effectiveLang = 'en-US';
-      matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('en'));
-    }
+  // If browser OS lacks Hindi/Bengali TTS voice pack, fall back cleanly to English voice so audio always plays
+  if ((langPrefix === 'hi' || langPrefix === 'bn') && !matchedVoice) {
+    const enFallback = state.currentAnalysis && state.currentAnalysis.bilingual_care_plan && state.currentAnalysis.bilingual_care_plan.simple_english;
+    const medsEn = enFallback ? (enFallback.medicines || []).join('. ') : '';
+    const warnEn = enFallback ? (enFallback.warning_signs || []).join('. ') : '';
+    const fallbackBody = enFallback
+      ? `${enFallback.summary || ''} Medicines: ${medsEn}. Warnings: ${warnEn}`
+      : text;
+    spokenChunks = splitSpeechChunks(`This browser lacks an installed ${state.targetLanguage} voice pack. Reading the verified English translation. ${fallbackBody}`);
+    effectiveLang = 'en-US';
+    matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('en'));
+    statusMsg = `ℹ️ Browser has no offline ${state.targetLanguage} voice pack — playing English audio fallback`;
+  }
+
+  if (elements.ttsVoiceStatus) {
+    elements.ttsVoiceStatus.textContent = statusMsg;
+    elements.ttsVoiceStatus.hidden = false;
   }
 
   state.isSpeaking = true;
@@ -478,9 +523,28 @@ function playSpeechQueue(text, langCode, voiceType) {
     };
     state.currentUtterance = utt;
     window.speechSynthesis.speak(utt);
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
   }
 
-  speakNext();
+  // Chromium keep-alive to prevent speech synthesis pausing mid-utterance
+  state.speechKeepAliveId = setInterval(() => {
+    if (sessionId !== state.speechSessionId || !('speechSynthesis' in window)) {
+      clearInterval(state.speechKeepAliveId);
+      return;
+    }
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+  }, 5000);
+
+  // Brief yield after speechSynthesis.cancel() so Windows Chrome/Edge never drops the first utterance
+  setTimeout(() => {
+    if (sessionId === state.speechSessionId) {
+      speakNext();
+    }
+  }, 60);
 }
 
 function speakPlanText(type) {
@@ -534,8 +598,12 @@ function resetVoiceButtons() {
   }
   if (elements.btnReadIndianPlan) {
     const lbl = state.targetLanguage === 'Bengali' ? 'বাংলা' : 'हिन्दी';
-    elements.btnReadIndianPlan.innerHTML = `<span aria-hidden="true">🔊</span> Listen (${lbl})`;
+    elements.btnReadIndianPlan.innerHTML = `<span aria-hidden="true">🔊</span> Listen (<span id="indian-voice-lang-label">${lbl}</span>)`;
     elements.btnReadIndianPlan.classList.remove('playing');
+    elements.indianVoiceLangLabel = document.getElementById('indian-voice-lang-label');
+  }
+  if (elements.ttsVoiceStatus) {
+    elements.ttsVoiceStatus.hidden = true;
   }
 }
 
@@ -616,6 +684,10 @@ function speakText(textToSpeak) {
 
 function stopSpeaking() {
   state.speechSessionId += 1;
+  if (state.speechKeepAliveId) {
+    clearInterval(state.speechKeepAliveId);
+    state.speechKeepAliveId = null;
+  }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -990,7 +1062,7 @@ function loadInitialCase(caseId) {
   runAnalysis();
 }
 
-async function runAnalysis() {
+async function runAnalysis(options) {
   const text = elements.clinicalTextarea.value.trim();
   if (!text) {
     alert("Please enter or scan a clinical discharge note first.");
@@ -1111,8 +1183,13 @@ async function runAnalysis() {
     }
 
     state.clinicianVerified = false;
+    state.lastAnalyzedText = text;
     state.currentAnalysis = data;
     renderResults(data);
+
+    if (options && typeof options === 'object' && !(options instanceof Event) && options.preserveTab) {
+      activateResultTab(options.preserveTab);
+    }
 
   } catch (err) {
     console.error("Analysis API Error:", err);
@@ -1419,9 +1496,11 @@ function renderBilingualCarePlan(data) {
     if (elements.indianPlanTitle) {
       elements.indianPlanTitle.textContent = isHindi ? 'Simple Hindi Instructions' : 'Simple Bengali Instructions';
     }
-    if (elements.indianVoiceLangLabel) {
-      elements.indianVoiceLangLabel.textContent = isHindi ? 'हिन्दी' : 'বাংলা';
+    const labelSpan = document.getElementById('indian-voice-lang-label') || elements.indianVoiceLangLabel;
+    if (labelSpan) {
+      labelSpan.textContent = isHindi ? 'हिन्दी' : 'বাংলা';
     }
+    syncLanguageToggleButtons(activeLang);
     const indMedsHtml = (ind.medicines || []).map(m => `<li>${formatMarkdownBold(m)}</li>`).join('');
     const indAvoidHtml = (ind.what_to_avoid || []).map(a => `<li>${formatMarkdownBold(a)}</li>`).join('');
     const indWarnHtml = (ind.warning_signs || []).map(w => `<li>${formatMarkdownBold(w)}</li>`).join('');
@@ -1616,37 +1695,80 @@ function clientSideEvaluateMetrics(sourceText, simpleEnglish, simpleIndianLangua
 }
 
 function clientSideBilingualRewrite(text, targetLang) {
-  const lower = (text || '').toLowerCase();
+  const raw = String(text || '');
   const lang = targetLang === 'Bengali' ? 'Bengali' : 'Hindi';
+  const isHindi = lang === 'Hindi';
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
 
-  // Common drugs and dual-script names
   const DRUG_LOOKUP = [
     { canon: 'warfarin', hi: 'वारफेरिन (Warfarin / Coumadin)', bn: 'ওয়ারফারিন (Warfarin / Coumadin)', hi_why: 'खून पतला रखने के लिए', bn_why: 'রক্ত পাতলা রাখার জন্য' },
     { canon: 'aspirin', hi: 'एस्पिरिन (Aspirin)', bn: 'অ্যাসপিরিন (Aspirin)', hi_why: 'खून के थक्के रोकने के लिए', bn_why: 'রক্ত জমাট বাঁধা প্রতিরোধে' },
     { canon: 'clopidogrel', hi: 'क्लोपिडोग्रेल (Clopidogrel / Plavix)', bn: 'ক্লোপিডোগ্রেল (Clopidogrel / Plavix)', hi_why: 'हार्ट स्टेंट खुला रखने के लिए', bn_why: 'হার্ট স্টেন্ট সুস্থ রাখতে' },
     { canon: 'metoprolol', hi: 'मेटोप्रोलोल (Metoprolol)', bn: 'মেটোপ্রোলল (Metoprolol)', hi_why: 'बीपी व धड़कन नियंत्रित करने के लिए', bn_why: 'রক্তচাপ ও স্পন্দন নিয়ন্ত্রণে' },
     { canon: 'atorvastatin', hi: 'एटोरवास्टेटिन (Atorvastatin)', bn: 'অ্যাটোরভাস্ট্যাটিন (Atorvastatin)', hi_why: 'कोलेस्ट्रॉल कम करने के लिए', bn_why: 'কোলেস্টেরল কমাতে' },
-    { canon: 'lisinopril', hi: 'लिसिनोप्रिल (Lisinopril)', bn: 'লিসিনোপ্রিল (Lisinopril)', hi_why: 'किडनी व दिल की सुरक्षा के लिए', bn_why: 'কিডনি ও হার্টের সুরক্ষায়' },
-    { canon: 'furosemide', hi: 'फ्यूरोसेमाइड (Furosemide / Lasix)', bn: 'ফিউরোসেমাইড (Furosemide / Lasix)', hi_why: 'सूजन कम करने के लिए', bn_why: 'ফোলাভাব কমাতে' },
-    { canon: 'metformin', hi: 'मेटफॉर्मिन (Metformin)', bn: 'মেটফর্মিন (Metformin)', hi_why: 'डायबिटीज शुगर नियंत्रित रखने के लिए', bn_why: 'সুগার নিয়ন্ত্রণে রাখতে' }
+    { canon: 'lisinopril', hi: 'लिसिनोप्रिल (Lisinopril)', bn: 'লিসিনোप्रিল (Lisinopril)', hi_why: 'किडनी व दिल की सुरक्षा के लिए', bn_why: 'কিডনি ও হার্টের সুরক্ষায়' },
+    { canon: 'furosemide', hi: 'फ्यूरोसेमाइड (Furosemide / Lasix)', bn: 'ফিউরোসেমাইড (Furosemide / Lasix)', hi_why: 'सूजन कम करने के लिए', bn_why: 'ফোলাভাব কমানোর জন্য' },
+    { canon: 'metformin', hi: 'मेटफॉर्मिन (Metformin)', bn: 'মেটফর্মিন (Metformin)', hi_why: 'डायबिटीज शुगर नियंत्रित रखने के लिए', bn_why: 'রক্তের শর্করা নিয়ন্ত্রণে রাখতে' },
+    { canon: 'paracetamol', hi: 'पैरासिटामोल (Paracetamol)', bn: 'প্যারাসিটামল (Paracetamol)', hi_why: 'बुखार और दर्द कम करने के लिए', bn_why: 'জ্বর ও ব্যথা কমানোর জন্য' },
+    { canon: 'amoxicillin', hi: 'एमोक्सिसिलिन (Amoxicillin)', bn: 'অ্যামক্সিসিলিন (Amoxicillin)', hi_why: 'संक्रमण ठीक करने के लिए एंटीबायोटिक', bn_why: 'সংক্রমণ সারাতে অ্যান্টিবায়োটিক' },
+    { canon: 'azithromycin', hi: 'एज़िथ्रोमाइसिन (Azithromycin)', bn: 'অ্যাজিথ্রোমাইসিন (Azithromycin)', hi_why: 'संक्रमण ठीक करने के लिए एंटीबायोटिक', bn_why: 'সংক্রমণ সারাতে অ্যান্টিবায়োটিক' },
+    { canon: 'amlodipine', hi: 'एम्लोडिपिन (Amlodipine)', bn: 'অ্যামলোডিপিন (Amlodipine)', hi_why: 'रक्तचाप नियंत्रित रखने के लिए', bn_why: 'রক্তচাপ নিয়ন্ত্রণে রাখার জন্য' },
+    { canon: 'omeprazole', hi: 'ओमेप्राज़ोल (Omeprazole)', bn: 'ওমেপ্রাজল (Omeprazole)', hi_why: 'पेट में गैस व एसिडिटी से बचाव के लिए', bn_why: 'পেটের গ্যাস ও অ্যাসিডিটি কমাতে' },
+    { canon: 'pantoprazole', hi: 'पैंटोप्राज़ोल (Pantoprazole)', bn: 'প্যান্টোপ্রাজল (Pantoprazole)', hi_why: 'पेट में गैस व एसिडिटी से बचाव के लिए', bn_why: 'পেটের অ্যাসিডিটি কমানোর জন্য' },
+    { canon: 'levothyroxine', hi: 'लेवोथायरोक्सिन (Levothyroxine)', bn: 'লেভোথাইরক্সিন (Levothyroxine)', hi_why: 'थायरॉइड स्तर सामान्य रखने के लिए', bn_why: 'থাইরয়েড নিয়ন্ত্রণে রাখতে' },
+    { canon: 'ibuprofen', hi: 'आइबुप्रोफेन (Ibuprofen)', bn: 'আইবুপ্রোফেন (Ibuprofen)', hi_why: 'दर्द निवारक (सावधानी से उपयोग करें)', bn_why: 'ব্যথানাশক (সতর্কতার সাথে)' },
+    { canon: 'insulin', hi: 'इंसुलिन (Insulin)', bn: 'ইনসুলিন (Insulin)', hi_why: 'ब्लड शुगर नियंत्रित रखने के लिए', bn_why: 'ব্লাড সুগার নিয়ন্ত্রণের জন্য' }
   ];
 
   const foundMeds = [];
-  DRUG_LOOKUP.forEach(d => {
-    if (lower.includes(d.canon)) {
-      foundMeds.push(d);
+  const seen = new Set();
+  lines.forEach(line => {
+    let matched = false;
+    DRUG_LOOKUP.forEach(d => {
+      if (new RegExp(`\\b${d.canon}\\b`, 'i').test(line) && !seen.has(d.canon)) {
+        matched = true;
+        seen.add(d.canon);
+        const dm = line.match(/(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|units?|puffs?|drops?))/i);
+        foundMeds.push({ ...d, dose: dm ? dm[1] : 'Standard Daily', line });
+      }
+    });
+    if (!matched && !/^\s*(?:[-•*]|\d+[.)])?\s*(?:do\s+not|avoid|never|stop)\b/i.test(line)) {
+      const gm = line.match(/^(?:[-•*]|\d+[.)])?\s*(?:(?:tab(?:let)?|cap(?:sule)?|inj|syp)\.?\s+)?([A-Za-z][A-Za-z0-9\-]{2,26})\s+(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|units?|puffs?|drops?))/i);
+      if (gm) {
+        const cname = gm[1].trim();
+        const cl = cname.toLowerCase();
+        if (!['sodium', 'salt', 'fluid', 'water', 'weight', 'lifting', 'alcohol', 'sugar'].includes(cl) && !seen.has(cl)) {
+          seen.add(cl);
+          const disp = cname.charAt(0).toUpperCase() + cname.slice(1);
+          foundMeds.push({
+            canon: cl,
+            hi: disp,
+            bn: disp,
+            hi_why: 'डॉक्टर द्वारा निर्धारित नियमित उपचार',
+            bn_why: 'চিকিৎসকের নির্দেশিত নিয়মিত চিকিৎসা',
+            dose: gm[2],
+            line
+          });
+        }
+      }
     }
   });
 
-  if (foundMeds.length === 0) {
-    foundMeds.push(DRUG_LOOKUP[0]);
-    foundMeds.push(DRUG_LOOKUP[1]);
-  }
+  const parsedNegations = [];
+  const parsedFollowUps = [];
+  lines.forEach(line => {
+    const clean = line.replace(/^[-•*\d.)\s]+/, '').trim();
+    if (/^(?:do not|don't|avoid|never|must not)\b/i.test(clean) || /\bdo not take\b|\bavoid alcohol\b/i.test(clean)) {
+      parsedNegations.push(clean);
+    } else if (/^(?:follow[-\s]?up|repeat|return|clinic)\b/i.test(clean) && /\d+\s*(?:day|week|month)/i.test(clean)) {
+      parsedFollowUps.push(clean);
+    }
+  });
 
   const factMeds = foundMeds.map(m => ({
     name: m.canon.charAt(0).toUpperCase() + m.canon.slice(1),
-    dose: 'Standard Daily',
-    frequency: 'Daily (QD)',
+    dose: m.dose || 'Standard Daily',
+    frequency: /\bBID\b|twice/i.test(m.line || '') ? 'Twice daily' : (/\bTID\b|three\s+times/i.test(m.line || '') ? 'Three times daily' : 'Daily (QD)'),
     route: 'PO (Oral)',
     purpose_if_stated: m.hi_why
   }));
@@ -1660,20 +1782,18 @@ function clientSideBilingualRewrite(text, targetLang) {
 
   const restrictions = [
     "Strict low sodium (salt) and low saturated fat diet.",
-    "Fluid restriction (1.5 liters maximum daily).",
-    "No heavy lifting (> 10 lbs) for 2 weeks; light daily walking encouraged."
+    "Avoid alcohol and unprescribed painkillers."
   ];
 
-  const followUp = [
-    "Cardiology clinic follow-up within 10 to 14 days.",
-    "Repeat kidney and creatinine blood panel in 7 days.",
-    "Check daily morning blood pressure and pulse."
+  const followUp = parsedFollowUps.length > 0 ? parsedFollowUps : [
+    "Clinic follow-up within 10 to 14 days.",
+    "Repeat advised blood panel as scheduled.",
+    "Monitor symptoms, blood pressure, and pulse daily."
   ];
 
-  const negations = [
-    "Do NOT take NSAID pain pills (Ibuprofen, Advil, Aleve) - causes dangerous bleeding and kidney harm.",
-    "Do NOT suddenly stop taking blood thinners without consulting your cardiologist.",
-    "Do NOT drink grapefruit juice with cholesterol medicines."
+  const negations = parsedNegations.length > 0 ? parsedNegations : [
+    "Do NOT take NSAID pain pills (Ibuprofen, Advil, Aleve) without consulting your doctor.",
+    "Do NOT suddenly stop taking prescribed medicines without consulting your clinician."
   ];
 
   const facts = {
@@ -1686,7 +1806,7 @@ function clientSideBilingualRewrite(text, targetLang) {
   };
 
   // English 5th grade
-  const engMeds = factMeds.map(m => `**${m.name} (${m.dose})**: Take by mouth once daily. *Why*: ${m.purpose_if_stated}.`);
+  const engMeds = factMeds.map(m => `**${m.name} (${m.dose})**: Take by mouth ${m.frequency.toLowerCase()}. *Why*: Follow doctor instructions.`);
   const engAvoid = [
     ...negations.map(n => `🚫 ${n}`),
     ...restrictions.map(r => `⚠️ ${r}`)
@@ -1696,64 +1816,70 @@ function clientSideBilingualRewrite(text, targetLang) {
 
   const simpleEnglish = {
     reading_grade_level: 5.2,
-    summary: `You have been prescribed ${factMeds.length} vital medicines to protect your heart and body. Take them at the same time every single day. Follow the strict safety rules below to stay healthy.`,
+    summary: `You have been prescribed ${factMeds.length} medicines for your recovery. Take them at the right time every single day and follow the safety precautions below.`,
     medicines: engMeds,
     what_to_avoid: engAvoid,
     warning_signs: engWarnings,
     follow_up: engFollow
   };
 
-  // Indian Language
+  const translateNegLocal = (n) => {
+    const nl = n.toLowerCase();
+    if (nl.includes('alcohol')) return isHindi ? '🚫 शराब (अल्कोहल) का सेवन बिल्कुल न करें।' : '🚫 মদ বা অ্যালকোহল সম্পূর্ণ বর্জন করুন।';
+    if (nl.includes('grapefruit')) return isHindi ? '🚫 ग्रेपफ्रूट या उसका जूस न पिएं।' : '🚫 জাম্বুরা বা আঙুরের রস পান করবেন না।';
+    if (nl.includes('nsaid') || nl.includes('ibuprofen')) return isHindi ? '🚫 दर्द के लिए ब्रूफेन (Ibuprofen / NSAID) बिल्कुल न लें।' : '🚫 ব্যথানাশক ওষুধ (Ibuprofen / NSAID) সম্পূর্ণ এড়িয়ে চলুন।';
+    if (nl.includes('stop')) return isHindi ? '🚫 डॉक्टर से पूछे बिना निर्धारित दवाइयां अचानक बंद न करें।' : '🚫 চিকিৎসকের পরামর্শ ছাড়া নির্ধারিত ওষুধ হঠাৎ বন্ধ করবেন না।';
+    return isHindi ? `🚫 सावधानी — यह न करें: ${n}` : `🚫 সতর্কতা — এড়িয়ে চলুন: ${n}`;
+  };
+
+  const freqLabelLocal = (m) => {
+    const ln = (m.line || '').toLowerCase();
+    if (/\bbid\b|twice/.test(ln)) return isHindi ? 'दिन में दो बार (सुबह-शाम)' : 'দিনে দুইবার (সকাল-রাতে)';
+    if (/\btid\b|three/.test(ln)) return isHindi ? 'दिन में तीन बार' : 'দিনে তিনবার';
+    if (/\bqhs\b|night|bedtime/.test(ln)) return isHindi ? 'रात को सोने से पहले' : 'রাতে ঘুমানোর আগে';
+    return isHindi ? 'दिन में एक बार' : 'দিনে একবার';
+  };
+
   let indianOutput;
-  if (lang === 'Hindi') {
-    const hiMeds = foundMeds.map(m =>
-      `**${m.hi}**: पानी के साथ मुंह से दिन में एक बार लें। (${m.hi_why})`
-    );
-    const hiAvoid = [
-      "🚫 दर्द के लिए ब्रूफेन (Ibuprofen / Advil / NSAID) बिल्कुल न लें - इससे पेट और गुर्दे में रक्तस्राव हो सकता है।",
-      "🚫 खून पतला करने वाली दवाइयां डॉक्टर से पूछे बिना कभी बंद न करें।",
-      "⚠️ खाने में नमक और तेल-चिकनाई बहुत कम रखें।",
-      "⚠️ 24 घंटे में 1.5 लीटर से ज्यादा पानी या तरल पदार्थ न पिएं।"
-    ];
+  if (isHindi) {
+    const hiMeds = foundMeds.length > 0
+      ? foundMeds.map(m => `**${m.hi} - ${m.dose}**: पानी के साथ मुंह से ${freqLabelLocal(m)} लें। (${m.hi_why})`)
+      : ['📋 डिस्चार्ज नोट में स्पष्ट दवा की मात्रा नहीं मिली — डॉक्टर से पुष्टि करें।'];
+    const hiAvoid = negations.map(translateNegLocal);
+    hiAvoid.push("⚠️ खाने में नमक और तेल-चिकनाई कम रखें।");
     const hiWarn = [
       "🚨 **आपातकालीन संकेत**: सीने में तेज दर्द, भारी दबाव या सांस फूलने पर तुरंत 108/112 पर कॉल करें।",
-      "🚨 **आपातकालीन संकेत**: उल्टी में खून आना, काले रंग का मल होना या शरीर पर बड़े नीले निशान दिखना।"
+      "🚨 **आपातकालीन संकेत**: उल्टी में खून आना, काले रंग का मल होना या तेज चक्कर आना।"
     ];
-    const hiFollow = [
-      "📅 10 से 14 दिनों में कार्डियोलॉजी क्लिनिक में डॉक्टर को दोबारा दिखाएं।",
-      "📅 7 दिनों में गुर्दे की रक्त जांच (Creatinine) दोबारा कराएं।"
-    ];
+    const hiFollow = parsedFollowUps.length > 0
+      ? parsedFollowUps.map(() => "📅 डॉक्टर द्वारा बताए गए दिनों के भीतर क्लिनिक में दोबारा जांच (फॉलो-अप) कराएं।")
+      : ["📅 10 से 14 दिनों में डॉक्टर / क्लिनिक में दोबारा दिखाएं।"];
     indianOutput = {
       language: "Hindi",
       script: "Devanagari",
-      summary: `आपके दिल और स्वास्थ्य की रक्षा के लिए कुल ${factMeds.length} दवाएं निर्धारित की गई हैं। इन्हें प्रतिदिन सही समय पर लें और परहेज के नियमों का कड़ाई से पालन करें।`,
+      summary: `आपकी सुरक्षित रिकवरी के लिए कुल ${factMeds.length} दवाएं निर्धारित की गई हैं। इन्हें प्रतिदिन सही समय पर लें और परहेज के नियमों का कड़ाई से पालन करें।`,
       medicines: hiMeds,
       what_to_avoid: hiAvoid,
       warning_signs: hiWarn,
       follow_up: hiFollow
     };
   } else {
-    const bnMeds = foundMeds.map(m =>
-      `**${m.bn}**: জলের সাথে মুখ দিয়ে দিনে একবার গ্রহণ করুন। (${m.bn_why})`
-    );
-    const bnAvoid = [
-      "🚫 ব্যথানাশক ওষুধ (Ibuprofen / Advil / NSAID) সম্পূর্ণ এড়িয়ে চলুন - এটি কিডনি ও পেটের ক্ষতি করে।",
-      "🚫 রক্ত পাতলা রাখার ওষুধ চিকিৎসকের পরামর্শ ছাড়া হঠাৎ বন্ধ করবেন না।",
-      "⚠️ খাবারে অতিরিক্ত কাঁচা লবণ ও চর্বিযুক্ত খাবার বাদ দিন।",
-      "⚠️ সারাদিনে ১.৫ লিটারের বেশি জল বা তরল খাবেন না।"
-    ];
+    const bnMeds = foundMeds.length > 0
+      ? foundMeds.map(m => `**${m.bn} - ${m.dose}**: জলের সাথে মুখ দিয়ে ${freqLabelLocal(m)} গ্রহণ করুন। (${m.bn_why})`)
+      : ['📋 ডিসচার্জ নোটে নির্দিষ্ট ওষুধের মাত্রা পাওয়া যায়নি — চিকিৎসকের সাথে যাচাই করুন।'];
+    const bnAvoid = negations.map(translateNegLocal);
+    bnAvoid.push("⚠️ খাবারে অতিরিক্ত লবণ ও চর্বিযুক্ত খাবার এড়িয়ে চলুন।");
     const bnWarn = [
       "🚨 **জরুরি সতর্কসংকেত**: বুকে তীব্র ব্যথা, চাপ বা শ্বাসকষ্ট হলে অবিলম্বে অ্যাম্বুলেন্স (১০৮ / ১১২) ডাকুন।",
-      "🚨 **জরুরি সতর্কসংকেত**: কাশির সাথে রক্ত, কালো রঙের মল অথবা শরীরে কালশিটে দাগ দেখা দিলে।"
+      "🚨 **জরুরি সতর্কসংকেত**: কাশির সাথে রক্ত, কালো রঙের মল অথবা হঠাৎ মাথা ঘোরা দেখা দিলে।"
     ];
-    const bnFollow = [
-      "📅 ১০ থেকে ১৪ দিনের মধ্যে হৃদরোগ বিশেষজ্ঞের ক্লিনিকে ফলো-আপ ভিজিট করুন।",
-      "📅 ৭ দিনের মধ্যে কিডনির রক্ত পরীক্ষা পুনরায় করান।"
-    ];
+    const bnFollow = parsedFollowUps.length > 0
+      ? parsedFollowUps.map(() => "📅 চিকিৎসকের নির্দেশিত দিনের মধ্যে ক্লিনিকে ফলো-আপ চেকআপ করান।")
+      : ["📅 ১০ থেকে ১৪ দিনের মধ্যে চিকিৎসকের ক্লিনিকে ফলো-আপ ভিজিট করুন।"];
     indianOutput = {
       language: "Bengali",
       script: "Bengali",
-      summary: `আপনার হৃদযন্ত্র ও সামগ্রিক সুরক্ষার জন্য মোট ${factMeds.length}টি ওষুধ নির্দেশ করা হয়েছে। এগুলো প্রতিদিন নির্দিষ্ট সময়ে সেবন করুন এবং সতর্ক থাকুন।`,
+      summary: `আপনার নিরাপদ সুস্থতার জন্য মোট ${factMeds.length}টি ওষুধ নির্দেশ করা হয়েছে। এগুলো প্রতিদিন নির্দিষ্ট সময়ে সেবন করুন এবং সতর্ক থাকুন।`,
       medicines: bnMeds,
       what_to_avoid: bnAvoid,
       warning_signs: bnWarn,
@@ -2586,15 +2712,7 @@ function loadTestItemIntoWorkspace(item) {
 
   if (item.target_language && (item.target_language === 'Hindi' || item.target_language === 'Bengali')) {
     state.targetLanguage = item.target_language;
-    const isHindi = item.target_language === 'Hindi';
-    if (elements.btnLangHindi) elements.btnLangHindi.classList.toggle('active', isHindi);
-    if (elements.btnLangBengali) elements.btnLangBengali.classList.toggle('active', !isHindi);
-    if (elements.indianPlanLangBadge) {
-      elements.indianPlanLangBadge.textContent = isHindi ? 'Hindi (हिन्दी) • Devanagari' : 'Bengali (বাংলা) • Bengali Script';
-    }
-    if (elements.indianPlanTitle) {
-      elements.indianPlanTitle.textContent = isHindi ? 'Simple Hindi Instructions' : 'Simple Bengali Instructions';
-    }
+    syncLanguageToggleButtons(item.target_language);
   }
 
   renderResolvedAbbreviations(item.input_text, null);
