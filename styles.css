@@ -4039,6 +4039,10 @@ body {
   border: 2px dashed rgba(245, 158, 11, 0.65);
 }
 
+.care-plan-safety-overlay[hidden] {
+  display: none !important;
+}
+
 .safety-overlay-card {
   max-width: 480px;
   background: #0f172a;

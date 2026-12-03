@@ -9,6 +9,9 @@ const state = {
   currentAnalysis: null,
   isRecording: false,
   isSpeaking: false,
+  activeVoiceType: null,
+  speechSessionId: 0,
+  cachedVoices: [],
   speechRate: 1.0,
   targetLanguage: 'Hindi',
   confidenceThreshold: 0.80,
@@ -328,12 +331,156 @@ function setTargetLanguage(lang) {
     elements.indianVoiceLangLabel.textContent = isHindi ? 'हिन्दी' : 'বাংলা';
   }
 
+  const plainTabBtn = document.querySelector('.res-tab-btn[data-panel="tab-plain"]');
+  if (plainTabBtn) {
+    plainTabBtn.innerHTML = isHindi
+      ? '🌐 Bilingual Care Plan (Hindi हिन्दी)'
+      : '🌐 Bilingual Care Plan (Bengali বাংলা)';
+  }
+
   announceToScreenReader(`Translation language set to ${lang}`);
 
-  // Re-render if analysis already completed
+  // Re-render if analysis already completed and switch to Bilingual Care Plan tab
   if (state.currentAnalysis) {
+    activateResultTab('tab-plain');
     updateBilingualCarePlanForLanguage(lang);
   }
+}
+
+function activateResultTab(panelId) {
+  if (!elements.resTabButtons || !elements.resPanels) return;
+  elements.resTabButtons.forEach(b => {
+    const match = b.getAttribute('data-panel') === panelId;
+    b.classList.toggle('active', match);
+    b.setAttribute('aria-selected', match);
+  });
+  elements.resPanels.forEach(p => {
+    const match = p.id === panelId;
+    p.hidden = !match;
+    p.classList.toggle('active', match);
+  });
+}
+
+function loadSpeechVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  const list = window.speechSynthesis.getVoices() || [];
+  if (list.length > 0) state.cachedVoices = list;
+  return state.cachedVoices;
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  loadSpeechVoices();
+  if (typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', loadSpeechVoices);
+  } else {
+    window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+  }
+}
+
+function splitSpeechChunks(text) {
+  const clean = String(text || '')
+    .replace(/[*#_🚫⚠️🚨📅🔒🩺💊🌐🔊]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return [];
+  const rawParts = clean.split(/(?<=[.!?।])\s+/);
+  const chunks = [];
+  rawParts.forEach(part => {
+    if (part.length <= 180) {
+      chunks.push(part);
+    } else {
+      const words = part.split(' ');
+      let buf = '';
+      words.forEach(w => {
+        if ((buf + ' ' + w).length > 170) {
+          if (buf) chunks.push(buf.trim());
+          buf = w;
+        } else {
+          buf = buf ? `${buf} ${w}` : w;
+        }
+      });
+      if (buf) chunks.push(buf.trim());
+    }
+  });
+  return chunks;
+}
+
+function playSpeechQueue(text, langCode, voiceType) {
+  if (!('speechSynthesis' in window)) {
+    alert('Text-to-speech is not supported in this browser.');
+    return;
+  }
+
+  const chunks = splitSpeechChunks(text);
+  if (chunks.length === 0) {
+    stopSpeaking();
+    return;
+  }
+
+  state.speechSessionId += 1;
+  const sessionId = state.speechSessionId;
+  window.speechSynthesis.cancel();
+  if (typeof window.speechSynthesis.resume === 'function') {
+    window.speechSynthesis.resume();
+  }
+
+  const voices = loadSpeechVoices();
+  const langPrefix = (langCode || 'en-US').slice(0, 2).toLowerCase();
+  let matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith(langPrefix) && (v.name.includes('Natural') || v.name.includes('Google')));
+  if (!matchedVoice) {
+    matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
+  }
+
+  let effectiveLang = langCode || 'en-US';
+  let spokenChunks = chunks;
+
+  // If browser OS lacks Hindi/Bengali TTS voice pack, fall back cleanly to English voice on transliterated summary so audio always plays
+  if ((langPrefix === 'hi' || langPrefix === 'bn') && !matchedVoice && state.currentAnalysis) {
+    const enFallback = state.currentAnalysis.bilingual_care_plan && state.currentAnalysis.bilingual_care_plan.simple_english;
+    if (enFallback) {
+      const medsEn = (enFallback.medicines || []).join('. ');
+      const warnEn = (enFallback.warning_signs || []).join('. ');
+      spokenChunks = splitSpeechChunks(`This browser does not have an offline ${state.targetLanguage} voice pack installed. Reading the verified English translation instead. ${enFallback.summary || ''} Medicines: ${medsEn}. Warnings: ${warnEn}`);
+      effectiveLang = 'en-US';
+      matchedVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('en'));
+    }
+  }
+
+  state.isSpeaking = true;
+  state.activeVoiceType = voiceType;
+  if (voiceType === 'master' && elements.masterTtsBtn && elements.ttsBtnText) {
+    elements.masterTtsBtn.classList.add('speaking');
+    elements.ttsBtnText.textContent = 'Stop Reading';
+  } else if (voiceType === 'english' && elements.btnReadEnglishPlan) {
+    elements.btnReadEnglishPlan.innerHTML = '<span aria-hidden="true">⏹</span> Stop Listening';
+    elements.btnReadEnglishPlan.classList.add('playing');
+  } else if (voiceType === 'indian' && elements.btnReadIndianPlan) {
+    elements.btnReadIndianPlan.innerHTML = '<span aria-hidden="true">⏹</span> Stop Listening';
+    elements.btnReadIndianPlan.classList.add('playing');
+  }
+
+  let idx = 0;
+  function speakNext() {
+    if (sessionId !== state.speechSessionId || idx >= spokenChunks.length) {
+      if (sessionId === state.speechSessionId) stopSpeaking();
+      return;
+    }
+    const utt = new SpeechSynthesisUtterance(spokenChunks[idx++]);
+    utt.lang = effectiveLang;
+    utt.rate = state.speechRate || 1.0;
+    utt.pitch = 1.0;
+    if (matchedVoice) utt.voice = matchedVoice;
+    utt.onend = () => {
+      if (sessionId === state.speechSessionId) speakNext();
+    };
+    utt.onerror = () => {
+      if (sessionId === state.speechSessionId) speakNext();
+    };
+    state.currentUtterance = utt;
+    window.speechSynthesis.speak(utt);
+  }
+
+  speakNext();
 }
 
 function speakPlanText(type) {
@@ -342,53 +489,42 @@ function speakPlanText(type) {
     return;
   }
 
-  if (window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-    resetVoiceButtons();
+  if (state.isSpeaking && state.activeVoiceType === type) {
+    stopSpeaking();
     return;
   }
 
   const analysis = state.currentAnalysis;
-  if (!analysis) {
-    alert("Please analyze a clinical discharge note first.");
-    return;
-  }
-
-  const bilingual = analysis.bilingual_care_plan || clientSideBilingualRewrite(elements.clinicalTextarea.value, state.targetLanguage);
+  const rawText = elements.clinicalTextarea ? elements.clinicalTextarea.value.trim() : '';
+  const bilingual = (analysis && analysis.bilingual_care_plan) || clientSideBilingualRewrite(rawText, state.targetLanguage);
 
   let textToSpeak = '';
   let langCode = 'en-US';
-  let activeBtn = null;
 
   if (type === 'english') {
-    activeBtn = elements.btnReadEnglishPlan;
     const eng = bilingual.simple_english || {};
-    const meds = (eng.medicines || []).map(m => m.replace(/[*#_]/g, '')).join('. ');
-    const warnings = (eng.warning_signs || []).map(w => w.replace(/[🚨⚠️*#_]/g, '')).join('. ');
-    textToSpeak = `${eng.summary || ''}. Prescribed Medicines: ${meds}. Emergency Warnings: ${warnings}.`;
+    const meds = (eng.medicines || []).join('. ');
+    const warnings = (eng.warning_signs || []).join('. ');
+    const avoid = (eng.what_to_avoid || []).join('. ');
+    textToSpeak = `${eng.summary || 'Please follow your prescribed medicines.'}. Prescribed Medicines: ${meds}. What to Avoid: ${avoid}. Emergency Warnings: ${warnings}.`;
     langCode = 'en-US';
   } else {
-    activeBtn = elements.btnReadIndianPlan;
     const ind = bilingual.simple_indian_language || {};
-    const meds = (ind.medicines || []).map(m => m.replace(/[*#_]/g, '')).join('। ');
-    const warnings = (ind.warning_signs || []).map(w => w.replace(/[🚨⚠️*#_]/g, '')).join('। ');
-    textToSpeak = `${ind.summary || ''}। दवाइयां: ${meds}। आपातकालीन संकेत: ${warnings}।`;
-    langCode = state.targetLanguage === 'Bengali' ? 'bn-IN' : 'hi-IN';
+    const isBengali = (ind.language === 'Bengali' || state.targetLanguage === 'Bengali');
+    const sep = '। ';
+    const meds = (ind.medicines || []).join(sep);
+    const avoid = (ind.what_to_avoid || []).join(sep);
+    const warnings = (ind.warning_signs || []).join(sep);
+    if (isBengali) {
+      textToSpeak = `${ind.summary || ''}। ওষুধসমূহ: ${meds}। নিষেধাজ্ঞা: ${avoid}। জরুরি সতর্কবার্তা: ${warnings}।`;
+      langCode = 'bn-IN';
+    } else {
+      textToSpeak = `${ind.summary || ''}। दवाइयां: ${meds}। परहेज़: ${avoid}। आपातकालीन संकेत: ${warnings}।`;
+      langCode = 'hi-IN';
+    }
   }
 
-  const utterance = new SpeechSynthesisUtterance(textToSpeak);
-  utterance.lang = langCode;
-  utterance.rate = state.speechRate || 1.0;
-
-  if (activeBtn) {
-    activeBtn.innerHTML = '<span aria-hidden="true">⏹</span> Stop Listening';
-    activeBtn.classList.add('playing');
-  }
-
-  utterance.onend = () => resetVoiceButtons();
-  utterance.onerror = () => resetVoiceButtons();
-
-  window.speechSynthesis.speak(utterance);
+  playSpeechQueue(textToSpeak, langCode, type);
 }
 
 function resetVoiceButtons() {
@@ -407,6 +543,30 @@ async function updateBilingualCarePlanForLanguage(lang) {
   const text = elements.clinicalTextarea.value.trim();
   if (!text) return;
 
+  // 1. Try connected live Python FastAPI backend first
+  if (state.slmConnected && state.slmApiBaseUrl) {
+    try {
+      const liveRes = await fetch(`${state.slmApiBaseUrl}/api/bilingual-rewrite`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ discharge_text: text, target_language: lang })
+      });
+      if (liveRes.ok) {
+        const bilingualData = await liveRes.json();
+        if (state.currentAnalysis) {
+          state.currentAnalysis.bilingual_care_plan = bilingualData;
+          state.currentAnalysis.source_facts = bilingualData.source_facts;
+        }
+        renderBilingualCarePlan(state.currentAnalysis);
+        renderEvaluationMetrics(state.currentAnalysis);
+        return;
+      }
+    } catch (e) {
+      console.warn("Live SLM bilingual endpoint fallback:", e);
+    }
+  }
+
+  // 2. Try local Node / Vercel /api/bilingual-rewrite endpoint
   try {
     const res = await fetch('/api/bilingual-rewrite', {
       method: 'POST',
@@ -427,7 +587,7 @@ async function updateBilingualCarePlanForLanguage(lang) {
     console.warn("Direct bilingual API fallback to client generation:", e);
   }
 
-  // Client-side fallback
+  // 3. Client-side deterministic fallback
   const clientBilingual = clientSideBilingualRewrite(text, lang);
   if (state.currentAnalysis) {
     state.currentAnalysis.bilingual_care_plan = clientBilingual;
@@ -451,68 +611,60 @@ function announceToScreenReader(msg) {
    Speech Synthesis (TTS)
    ========================================================================== */
 function speakText(textToSpeak) {
-  if (!('speechSynthesis' in window)) {
-    alert("Speech synthesis is not supported in this browser.");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(textToSpeak);
-  utterance.rate = state.speechRate;
-  utterance.pitch = 1.0;
-  
-  // Pick preferred english voice
-  const voices = window.speechSynthesis.getVoices();
-  const naturalVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha')));
-  if (naturalVoice) utterance.voice = naturalVoice;
-
-  utterance.onstart = () => {
-    state.isSpeaking = true;
-    elements.masterTtsBtn.classList.add('speaking');
-    elements.ttsBtnText.textContent = "Stop Reading";
-  };
-
-  utterance.onend = () => {
-    stopSpeaking();
-  };
-
-  utterance.onerror = () => {
-    stopSpeaking();
-  };
-
-  state.currentUtterance = utterance;
-  window.speechSynthesis.speak(utterance);
+  playSpeechQueue(textToSpeak, 'en-US', 'master');
 }
 
 function stopSpeaking() {
+  state.speechSessionId += 1;
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
   state.isSpeaking = false;
-  elements.masterTtsBtn.classList.remove('speaking');
-  elements.ttsBtnText.textContent = "Read Aloud";
+  state.activeVoiceType = null;
+  if (elements.masterTtsBtn) elements.masterTtsBtn.classList.remove('speaking');
+  if (elements.ttsBtnText) elements.ttsBtnText.textContent = "Read Aloud";
+  resetVoiceButtons();
 }
 
 function speakDischargeSummary() {
-  if (!state.currentAnalysis) return;
-  const a = state.currentAnalysis;
-  const patient = a.patient.name;
-  const totalMeds = a.extraction.total_medications;
-  const risk = a.safety.overall_risk;
-  const criticals = a.safety.critical_count;
+  if (state.isSpeaking && state.activeVoiceType === 'master') {
+    stopSpeaking();
+    return;
+  }
 
-  let speech = `Care Guardian Patient Summary for ${patient}. Safety status is: ${risk}. You have ${totalMeds} active discharge medications. `;
-  
-  if (criticals > 0) {
-    speech += `Warning: ${criticals} critical safety interactions were detected. `;
-    const topCritical = a.safety.alerts.find(al => al.severity === 'CRITICAL');
+  const a = state.currentAnalysis;
+  if (!a) {
+    const raw = elements.clinicalTextarea ? elements.clinicalTextarea.value.trim() : '';
+    speakText(raw || "Please enter a synthetic discharge note and click Run Clinical Safety Guardian first.");
+    return;
+  }
+
+  const patient = (a.patient && a.patient.name) || 'Synthetic Patient';
+  const medsArr = (a.extraction && a.extraction.medications) || [];
+  const totalMeds = (a.extraction && a.extraction.total_medications) || medsArr.length;
+  const safety = a.safety || {};
+  const risk = safety.overall_risk || safety.status || 'EVALUATED';
+  const criticals = safety.critical_count || 0;
+
+  let speech = `Care Guardian Patient Summary for ${patient}. Safety status is ${risk}. You have ${totalMeds} active discharge medications. `;
+
+  if (criticals > 0 && Array.isArray(safety.alerts)) {
+    speech += `Warning: ${criticals} critical safety interaction alerts were detected. `;
+    const topCritical = safety.alerts.find(al => al.severity === 'CRITICAL') || safety.alerts[0];
     if (topCritical) {
-      speech += `Top warning: ${topCritical.plain_language} `;
+      speech += `Top warning: ${topCritical.plain_language || topCritical.action || topCritical.title || ''}. `;
     }
   }
 
-  speech += `Here is your key instruction: Take your medicines according to your visual schedule, and never start over-the-counter pain relievers like Advil without speaking to your doctor. If you experience sudden chest pressure, trouble breathing, or black tarry stools, call 911 immediately.`;
+  const bilingual = a.bilingual_care_plan;
+  if (bilingual && bilingual.simple_english) {
+    const eng = bilingual.simple_english;
+    const medLines = (eng.medicines || []).slice(0, 4).join('. ');
+    const warnLines = (eng.warning_signs || []).slice(0, 2).join('. ');
+    speech += `${eng.summary || ''} Medicines: ${medLines}. Emergency warnings: ${warnLines}.`;
+  } else {
+    speech += `Take your medicines according to your visual schedule, and never start over-the-counter pain relievers like Advil without speaking to your doctor.`;
+  }
 
   speakText(speech);
 }
@@ -881,10 +1033,57 @@ async function runAnalysis() {
         });
         if (liveRes.ok) {
           data = await liveRes.json();
-          // Ensure UI-required DDI/schedule compatibility fields exist
-          if (!data.safety && data.ddi_safety_evaluation) data.safety = data.ddi_safety_evaluation;
-          if (!data.extraction && data.clinical_entities) data.extraction = data.clinical_entities;
-          if (!data.schedule) data.schedule = { morning: [], afternoon: [], evening: [], bedtime: [], as_needed: [] };
+          // Normalize FastAPI response shape for unified UI rendering
+          if (!data.safety && data.ddi_safety_evaluation) {
+            const ddi = data.ddi_safety_evaluation;
+            data.safety = {
+              status: ddi.status || 'EVALUATED',
+              critical_count: ddi.critical_count || 0,
+              high_count: ddi.high_count || 0,
+              total_alerts: ddi.total_alerts || 0,
+              alerts: (ddi.alerts || []).map(al => ({
+                id: al.id,
+                severity: al.severity || 'HIGH',
+                drugA: (al.interacting_entities && al.interacting_entities[0]) || al.title || 'Medication',
+                drugB: (al.interacting_entities && al.interacting_entities[1]) || 'Interaction',
+                category: al.title || 'Clinical DDI Alert',
+                plain_language: al.action || al.mechanism || '',
+                clinical_effect: al.mechanism || '',
+                action_required: al.action || '',
+                red_flag_symptoms: []
+              }))
+            };
+          }
+          if (!data.extraction && data.clinical_entities) {
+            const ce = data.clinical_entities;
+            data.extraction = {
+              medications: (ce.medications || []).map(m => ({
+                name: m.name,
+                dosage: m.dose || 'Standard',
+                drug_class: m.purpose || 'Prescribed Therapy',
+                route: m.route || 'PO',
+                rxcui: m.rxcui || 'N/A',
+                food_guidance: 'Follow clinician food/spacing directions',
+                schedule_times: m.frequency === 'QHS' ? ['Bedtime'] : ['Morning']
+              })),
+              total_medications: (ce.medications || []).length,
+              conditions: ce.conditions || [],
+              allergies: ce.allergies || []
+            };
+          }
+          if (!data.patient) {
+            data.patient = payload.patient;
+          }
+          if (!data.schedule) {
+            const meds = (data.extraction && data.extraction.medications) || [];
+            data.schedule = {
+              morning: meds.filter(m => !m.schedule_times || m.schedule_times.some(t => t.includes('Morning'))),
+              afternoon: [],
+              evening: [],
+              bedtime: meds.filter(m => m.schedule_times && m.schedule_times.some(t => t.includes('Bedtime'))),
+              as_needed: []
+            };
+          }
           data.slm_connection = { mode: 'LIVE_PYTHON_SLM', slm_url: state.slmApiBaseUrl };
         }
       } catch {
@@ -1212,7 +1411,17 @@ function renderBilingualCarePlan(data) {
   // 3. Render Simple Indian Language Instructions Card (Hindi / Bengali)
   const ind = bilingual.simple_indian_language || {};
   if (elements.indianPlanContent) {
-    const isHindi = ind.language === 'Hindi';
+    const activeLang = ind.language || state.targetLanguage || 'Hindi';
+    const isHindi = activeLang !== 'Bengali';
+    if (elements.indianPlanLangBadge) {
+      elements.indianPlanLangBadge.textContent = isHindi ? 'Hindi (हिन्दी) • Devanagari' : 'Bengali (বাংলা) • Bengali Script';
+    }
+    if (elements.indianPlanTitle) {
+      elements.indianPlanTitle.textContent = isHindi ? 'Simple Hindi Instructions' : 'Simple Bengali Instructions';
+    }
+    if (elements.indianVoiceLangLabel) {
+      elements.indianVoiceLangLabel.textContent = isHindi ? 'हिन्दी' : 'বাংলা';
+    }
     const indMedsHtml = (ind.medicines || []).map(m => `<li>${formatMarkdownBold(m)}</li>`).join('');
     const indAvoidHtml = (ind.what_to_avoid || []).map(a => `<li>${formatMarkdownBold(a)}</li>`).join('');
     const indWarnHtml = (ind.warning_signs || []).map(w => `<li>${formatMarkdownBold(w)}</li>`).join('');

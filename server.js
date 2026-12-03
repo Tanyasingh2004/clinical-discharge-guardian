@@ -518,6 +518,97 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Stage 1–4 Individual Endpoints for Local Node Parity
+  if (req.method === 'POST' && pathname === '/api/disambiguate') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { resolveClinicalAbbreviations } = require('./lib/clinical-engine.js');
+        const text = payload.text || payload.discharge_text || '';
+        const resolved = resolveClinicalAbbreviations(text);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'success', total_abbreviations: resolved.length, abbreviations: resolved }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/bilingual-rewrite') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { rewriteBilingualCarePlan } = require('./lib/clinical-engine.js');
+        const text = payload.text || payload.discharge_text || '';
+        const targetLang = payload.target_language || 'Hindi';
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(rewriteBilingualCarePlan(text, targetLang)));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/evaluate-metrics') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { rewriteBilingualCarePlan, evaluateClinicalMetrics } = require('./lib/clinical-engine.js');
+        const sourceText = payload.source_text || payload.text || payload.discharge_text || '';
+        const targetLang = payload.target_language || 'Hindi';
+        let simpleEn = payload.simple_english;
+        let simpleInd = payload.simple_indian_language;
+        let sourceFacts = payload.source_facts;
+        if (!simpleEn || !sourceFacts) {
+          const bRes = rewriteBilingualCarePlan(sourceText, targetLang);
+          simpleEn = bRes.simple_english;
+          simpleInd = bRes.simple_indian_language;
+          sourceFacts = bRes.source_facts;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(evaluateClinicalMetrics(sourceText, simpleEn, simpleInd || {}, sourceFacts || {})));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/calibrate-confidence') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const { calibrateConfidenceAndRouting } = require('./lib/clinical-engine.js');
+        const result = calibrateConfidenceAndRouting(
+          parseFloat(payload.slm_token_confidence !== undefined ? payload.slm_token_confidence : 0.937),
+          payload.abbreviations || [],
+          payload.factual_consistency || {},
+          payload.instruction_omission || {},
+          parseFloat(payload.confidence_threshold !== undefined ? payload.confidence_threshold : 0.80)
+        );
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(result));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
   // Analyze Discharge Summary (Full Multimodal & Clinical Safety Evaluation)
   if (req.method === 'POST' && pathname === '/api/analyze') {
     let body = '';
